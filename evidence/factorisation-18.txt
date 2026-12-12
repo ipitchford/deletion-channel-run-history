@@ -1,0 +1,21 @@
+length  1:      2 words agree (cumulative 2)
+length  2:      4 words agree (cumulative 6)
+length  3:      8 words agree (cumulative 14)
+length  4:     16 words agree (cumulative 30)
+length  5:     32 words agree (cumulative 62)
+length  6:     64 words agree (cumulative 126)
+length  7:    128 words agree (cumulative 254)
+length  8:    256 words agree (cumulative 510)
+length  9:    512 words agree (cumulative 1022)
+length 10:   1024 words agree (cumulative 2046)
+length 11:   2048 words agree (cumulative 4094)
+length 12:   4096 words agree (cumulative 8190)
+length 13:   8192 words agree (cumulative 16382)
+length 14:  16384 words agree (cumulative 32766)
+length 15:  32768 words agree (cumulative 65534)
+length 16:  65536 words agree (cumulative 131070)
+length 17: 131072 words agree (cumulative 262142)
+length 18: 262144 words agree (cumulative 524286)
+Embedding DP agrees with trace grouping on 200 random words (lengths 4-30).
+Decomposition agrees on 300 random words of lengths 40-80.
+All 524286 words of lengths 1-18 agree with (21).

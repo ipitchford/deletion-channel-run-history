@@ -1,0 +1,191 @@
+{
+ "schemaVersion": "1.0",
+ "provenance": "Compiled 12 December 2026 for 0.1.0-candidate from the source checks made during revision (VERIFICATION.md, Sources and attribution), a citing-works sweep of 12 December 2026, the bibliography and Section 1.6 of manuscript.tex, REVIEW.md and the paper. It records scrutiny performed, not historical priority.",
+ "contributionMap": [
+  {
+   "claim": "Kanoria-Montanari Conjecture VI.4 with its constant: C(d) - I_d(X) = K d^4 + O(d^5), K = 19.5251513330... nats, with the converse for every input law",
+   "unit": "statement",
+   "paperLocation": "Theorems 1 and 3; Sections 4-7 and 9",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar citing works",
+     "query": "all 45 works listed as citing Kanoria and Montanari 2013 (doi:10.1109/TIT.2013.2262020), titles checked for a resolution of Conjecture VI.4, a fourth-order loss or dependence between runs at small d"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "literature search during revision (VERIFICATION.md, Sources and attribution)",
+     "query": "earlier resolution of Kanoria-Montanari Conjecture VI.4, including works citing the 2013 paper; Evidence Press releases on the deletion channel"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "evidencepress.org/feed.json (384 items)",
+     "query": "releases on the deletion channel or channel capacity"
+    }
+   ],
+   "closestPriorWork": "Kanoria and Montanari 2013 (the conjecture; the expansion to order d^2); the unverified note of 7 December 2026 in the Agentic Information Theory repository (claims the lower-bound direction only)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the lower-bound direction is claimed in a cited unverified note; no earlier proof of the converse or of the constant found in a search of limited scope; no priority claim"
+  },
+  {
+   "claim": "Capacity as the pressure of an explicit output potential, through a penalty charging exceptional alignments to output entropy and an exact signed inverse of deletion",
+   "unit": "method",
+   "paperLocation": "Theorem 1; Lemmas 4.2-4.6, 5.1-5.6; Proposition 5.4",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar citing works",
+     "query": "all 45 works listed as citing Kanoria and Montanari 2013 (doi:10.1109/TIT.2013.2262020), titles checked for a resolution of Conjecture VI.4, a fourth-order loss or dependence between runs at small d"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Agentic Information Theory repository, folder attempts/deletion-channel-small-d-asymptotics/ at revision 4b4561a2",
+     "query": "notes of 3 and 7 December 2026 read in full; summaries and claim lists of the six other notes in the folder"
+    }
+   ],
+   "closestPriorWork": "the note of 3 December 2026 (localisation for near-fair inputs: fixed survivor, cover, forest count); Dobrushin 1967 and Kanoria-Montanari Theorem II.1 (capacity characterisation); Bowen, Ruelle, Walters, Parry-Pollicott (pressure)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the localisation ingredients for near-fair inputs are in the cited note and credited in Section 1.6; the extension to all input laws and the signed inverse are the paper's; no priority claim"
+  },
+  {
+   "claim": "Asymptotic expansion of the capacity in powers of d to every order",
+   "unit": "proof",
+   "paperLocation": "Theorem 2, Section 6; Corollary 1.1",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar citing works",
+     "query": "all 45 works listed as citing Kanoria and Montanari 2013 (doi:10.1109/TIT.2013.2262020), titles checked for a resolution of Conjecture VI.4, a fourth-order loss or dependence between runs at small d"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Agentic Information Theory repository, folder attempts/deletion-channel-small-d-asymptotics/ at revision 4b4561a2",
+     "query": "notes of 3 and 7 December 2026 read in full; summaries and claim lists of the six other notes in the folder"
+    }
+   ],
+   "closestPriorWork": "the note of 3 December 2026 (expansion of I_d(X) for the specific source, not capacity); the note of 2 December 2026 (finite-block analyticity); Han and Marcus 2009 (input-constrained BSC)",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the source-specific expansion is credited; convergence is not claimed; no priority claim"
+  },
+  {
+   "claim": "Order matters: an explicit 36-bit witness pair forces dependence between runs at order d^4",
+   "unit": "object",
+   "paperLocation": "Theorem 4, Section 7, Proposition 7.3",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar citing works",
+     "query": "all 45 works listed as citing Kanoria and Montanari 2013 (doi:10.1109/TIT.2013.2262020), titles checked for a resolution of Conjecture VI.4, a fourth-order loss or dependence between runs at small d"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "Agentic Information Theory repository, folder attempts/deletion-channel-small-d-asymptotics/ at revision 4b4561a2",
+     "query": "notes of 3 and 7 December 2026 read in full; summaries and claim lists of the six other notes in the folder"
+    }
+   ],
+   "closestPriorWork": "the anchor of the note of 7 December 2026 (credited); Kanoria-Montanari p. 6193 question",
+   "verdict": "partially-known-cited",
+   "verdictNote": "the anchor is credited; the witness and its exact value are the paper's; no priority claim"
+  },
+  {
+   "claim": "Price of finite run memory: K_k as a conditional variance, K_k ~ 2 2^-k / k^2; uniform threshold and run-ending rule",
+   "unit": "statement",
+   "paperLocation": "Theorems 5-7, Sections 8-10, Lemma 9.1",
+   "searches": [
+    {
+     "date": "2026-12-12",
+     "corpus": "Semantic Scholar citing works",
+     "query": "all 45 works listed as citing Kanoria and Montanari 2013 (doi:10.1109/TIT.2013.2262020), titles checked for a resolution of Conjecture VI.4, a fourth-order loss or dependence between runs at small d"
+    },
+    {
+     "date": "2026-12-12",
+     "corpus": "literature search during revision (VERIFICATION.md, Sources and attribution)",
+     "query": "earlier resolution of Kanoria-Montanari Conjecture VI.4, including works citing the 2013 paper; Evidence Press releases on the deletion channel"
+    }
+   ],
+   "closestPriorWork": "Kanoria-Montanari Remark I.2 (bit-level Markov sources); Singhvi, Sabary, Bar-Lev and Yaakobi (alternating-segment counting, related to Lemma 9.1); Khodaiemehr, Feng and Duman (numerical run-law optimisation)",
+   "verdict": "new-in-bounded-search",
+   "verdictNote": "not found in the citing works or the cited notes; search of limited scope, not proof of novelty; no priority claim"
+  }
+ ],
+ "sourcesReadInFull": [
+  {
+   "citation": "Kanoria and Montanari (2013), Optimal coding for the binary deletion channel with small deletion probability, IEEE Trans. Inf. Theory 59(10)",
+   "usedFor": "Conjecture VI.4, the p. 6193 remark, Remark I.2, Theorems I.1, II.1 and VI.1, the open questions of Section VI",
+   "readWhat": "IEEE author copy and arXiv:1104.5546 (the statements quoted in Section 1)",
+   "evidenceLocator": "https://doi.org/10.1109/TIT.2013.2262020; https://arxiv.org/abs/1104.5546",
+   "date": "2026-12-12"
+  },
+  {
+   "citation": "Agentic Information Theory repository, attempts/deletion-channel-small-d-asymptotics/, notes of 3 and 7 December 2026 (revision 4b4561a2)",
+   "usedFor": "credit (Section 1.6): what each note contains",
+   "readWhat": "both notes in full at revision 4b4561a2e83cdd26bb0704ed996a907827426204",
+   "evidenceLocator": "https://github.com/gokhanmergen/agentic-information-theory",
+   "date": "2026-12-12"
+  }
+ ],
+ "limitationTriage": [
+  {
+   "limitation": "No capacity bound at any fixed d (constants not explicit)",
+   "closingQuestion": "Can the constants of Theorems 1, 3 and 7 be made explicit enough for a certified bound at d = 0.01?",
+   "triedOrSearched": "extension (a) of the revision, dropped: the constants are not explicit",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "listed as a next project in Section 13 and on every public surface"
+  },
+  {
+   "limitation": "Convergence of the capacity series",
+   "closingQuestion": "Does the expansion of Theorem 2 converge, and with what radius?",
+   "triedOrSearched": "extension (b), dropped; unverified notes report divergence of the expansion of I_d(X) (cited)",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "open research; stated in Section 13"
+  },
+  {
+   "limitation": "The cubic coefficient A_3 is not evaluated",
+   "closingQuestion": "Evaluate the cubic coefficient of I_d(X), which equals A_3 by Corollary 1.1",
+   "triedOrSearched": "reduction to one fixed source proved (Corollary 1.1); the three-deletion terms of the alignment reward not attempted",
+   "estimatedCost": "days to weeks",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "needs third-order analogues of (21); listed in Section 13"
+  },
+  {
+   "limitation": "No positive sixth-order loss above the threshold of Theorem 7",
+   "closingQuestion": "Is the loss above the threshold exactly of order d^6?",
+   "triedOrSearched": "not attempted",
+   "estimatedCost": "research problem",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "stated in Section 10 and Section 13"
+  },
+  {
+   "limitation": "Not formalised; no human specialist review",
+   "closingQuestion": "Can the proofs be checked in a proof assistant or by a specialist?",
+   "triedOrSearched": "AI reconstruction and second-model audits only",
+   "estimatedCost": "weeks",
+   "decision": "OPEN",
+   "cheap": false,
+   "reasonOpen": "outside the scope of a candidate release; stated on every surface"
+  }
+ ],
+ "extensionScout": {
+  "by": "internal AI-assisted review (five-role review, AI proof audits by a second model, lead)",
+  "date": "2026-12-12",
+  "proposals": [
+   "certified cutoff at d = 0.01",
+   "convergence or radius of the series",
+   "exact witness variance",
+   "closed form of the alternating family",
+   "run decomposition to longer words"
+  ],
+  "actions": [
+   "witness variance 2^-35 proved (Section 7.3)",
+   "closed form of J_l proved (Lemma 8.3)",
+   "run decomposition checked to length 18",
+   "cutoff and convergence dropped with recorded reasons (Section 13)"
+  ]
+ }
+}

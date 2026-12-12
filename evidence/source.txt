@@ -1,0 +1,1 @@
+Run-ending rule checks passed for 252 histories and two cutoff cases.

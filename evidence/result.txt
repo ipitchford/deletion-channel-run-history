@@ -1,0 +1,7 @@
+Exact exp(Delta): 156250000/600362847
+Dynamic embedding recurrence and local formula agree at R = 36
+Dynamic embedding recurrence and local formula agree at R = 37
+Dynamic embedding recurrence and local formula agree at R = 41
+Matrix inversion and signed example through length 9 passed
+Alternating pair uniqueness passed for s = 1 through 80
+Words with masks: 87376 fixed-prefix checks: 172998 other packing checks: 409546

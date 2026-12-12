@@ -1,0 +1,5 @@
+exp(J(U)-J(V)) = 156250000/600362847 = 2^4 5^10 / (3^6 7^7); Delta = -1.346076928815066
+Windowed second-order sum equals J(U)-J(V) in random context 1 (R = 36).
+Windowed second-order sum equals J(U)-J(V) in random context 2 (R = 36).
+Windowed second-order sum equals J(U)-J(V) in random context 3 (R = 36).
+J(B(10)^s 1 B) = phi(2s+4) - (2s-1) phi(2) + 64 log 2 - 30 log 3 for s = 1..20; constant = 11.403050895793

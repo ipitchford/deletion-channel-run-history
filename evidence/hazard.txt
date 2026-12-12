@@ -1,0 +1,6 @@
+K bit-hazard calculation 19.525151333013
+K0 bit-hazard calculation 0.088893964568
+K1 bit-hazard calculation 0.026771652754
+K2 bit-hazard calculation 0.004971489006
+K3 bit-hazard calculation 0.002025389051
+K4 bit-hazard calculation 0.000842925808

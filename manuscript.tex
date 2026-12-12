@@ -1,0 +1,1449 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{needspace}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\hypersetup{pdftitle={The fourth-order loss of independent-run inputs on the binary deletion channel},pdfauthor={Anonymous}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[lemma]{Remark}
+\crefname{theorem}{Theorem}{Theorems}
+
+\renewcommand{\Cap}{\mathsf{C}}
+\newcommand{\Crun}{\mathsf{C}_{\rm run}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\operatorname{Pr}}
+\newcommand{\Def}{\operatorname{Def}}
+\newcommand{\bad}{\operatorname{bad}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\sh}{\mathsf{h}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\Xd}{X^{\dagger}}
+\newcommand{\inc}{\Upsilon}
+\newcommand{\bA}{\mathbb{A}}
+
+\setlength{\emergencystretch}{3em}
+\clubpenalty=6000
+\widowpenalty=6000
+\renewcommand{\arraystretch}{1.15}
+\newcommand{\partheading}[1]{\bigskip\begin{center}\Large\bfseries #1\end{center}\addcontentsline{toc}{part}{#1}\medskip}
+
+\title{The fourth-order loss of independent-run inputs on the binary deletion channel\\[0.4em]
+\large A proposed proof of the Kanoria--Montanari conjecture, and the price of finite run memory}
+\author{Anonymous}
+\date{December 2026\\[2pt]{\small Version 0.1.0-candidate \quad DOI \url{https://doi.org/10.5281/zenodo.25110392}}}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\small
+\textbf{Status of this paper.}
+This is an AI-assisted research paper. Its proofs were read by an AI reviewer and audited adversarially by a second AI model; neither is peer review. No part has been formalised in a proof assistant. The finite computations (exact word counts and interval-arithmetic enclosures) were replayed and recomputed by independently written programs, which check finite statements only. All results are asymptotic as the deletion probability tends to zero; none gives a numerical capacity bound at a fixed deletion probability. \cref{tab:claims} lists each claim with its status, and \cref{sec:limits} states the limits.}}
+\end{center}
+
+\paragraph{Plain-language summary.}
+A long string of bits is sent over a link that silently loses each bit, independently, with a small probability $d$. The receiver sees the surviving bits in order but cannot tell where the losses happened. How many bits of information can such a link carry per transmitted bit? This number, the capacity of the binary deletion channel, has no known formula. In 2013 Kanoria and Montanari found it for small $d$ up to terms of size $d^2$. They showed that an almost optimal transmitter sends blocks of equal bits (\emph{runs}) whose lengths are drawn independently from a slightly tilted distribution, and they conjectured that this transmitter falls short of capacity by an amount of order $d^4$. This paper proposes a proof of that conjecture with an explicit constant: the shortfall is about $28.2\,d^4$ bits per transmitted bit. It also shows that no transmitter choosing run lengths independently can do better than a shortfall of order $d^4$, because the order in which runs are sent matters. Remembering earlier run lengths helps: with $k$ remembered lengths the remaining constant falls roughly like $2^{-k}/k^2$, and about $2\log_2(1/d)$ remembered lengths are necessary and sufficient to push the shortfall down to order $d^6$. What the transmitter needs to know is the length of the last run of two or more equal bits and how many single-bit runs have followed it. At $d=0.01$ the shortfall of the 2013 transmitter is only about $3\times10^{-7}$ bits per transmitted bit, so the results are structural rather than practical.
+
+\begin{abstract}
+The binary deletion channel deletes each input bit independently with probability $d$; its capacity $\Cap(d)$ is unknown. Kanoria and Montanari (2013) determined $\Cap(d)$ up to $O(d^{3-\epsilon})$, showed that a stationary source $\Xd$ with independent, suitably tilted geometric run lengths is optimal to that order, and conjectured (Conjecture VI.4) that its loss is of exact order $d^4$. We give a proof that $\Cap(d)-I_d(\Xd)=Kd^4+O(d^5)$ with $K\approx19.5252$ nats ($28.1688$ bits), and that every source with independent run lengths loses $K_0d^4+o(d^4)$ with $K_0\approx0.0889$ nats, so that no such source achieves capacity on any interval $[0,d_0)$. The key step represents $\Cap(d)+b(d)$, with $b$ the binary entropy, as $(1-d)$ times the pressure of an explicit local potential on the output, up to an error exponentially small in the range of the potential. This holds for all input laws: exceptional alignments are charged to output entropy, and an exact signed inverse of deletion realises the maximiser. Consequently $\Cap(d)+b(d)$ has an asymptotic expansion to every fixed order; convergence is not addressed. A finite pair of 36-bit words with identical run statistics but different responses at order $d^2$ shows that the order of runs matters. When the source may remember $k$ previous run lengths, the leading loss is $K_kd^4$, where $K_k$ is a conditional variance and $K_k\sim2^{1-k}/k^2$. A uniform version shows that about $2\log_2(1/d)$ remembered lengths are necessary and sufficient for a loss of order $d^6$ and yields an explicit run-ending rule whose constants are not explicit. The coefficients are enclosed by interval arithmetic and reproduce the second-order constant of Kanoria and Montanari to all printed digits.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The deletion channel and why its capacity is hard}
+
+A \emph{binary deletion channel} with deletion probability $d$ takes a string of bits, deletes each bit independently with probability $d$, and outputs the surviving bits in their original order. The receiver is not told where the deletions occurred. \Cref{fig:channel} shows an example.
+
+The \emph{capacity} $\Cap(d)$ of the channel is the largest rate, in information per transmitted bit, at which data can be sent with vanishing error probability. For memoryless channels that substitute or erase symbols, Shannon's formula reduces capacity to a single-letter optimisation. Deletions destroy that structure: a deletion shifts every later bit, so the channel acts on the whole input string at once. Dobrushin \cite{Dob67} proved that the capacity exists and equals the limit of normalised maximal block mutual informations, but this limit has no closed form, and after more than half a century the exact capacity is unknown for every $0<d<1$. Lower bounds come from analysing specific input processes \cite{MD06,DM07,KD10,VTR13}, upper bounds from auxiliary and fragmented channels \cite{DMP07,FD10,RD15}, and related synchronisation channels and coding schemes are studied in \cite{ISW16,LT21,TPFV22}; the surveys \cite{Mit09,CR21} describe the state of the art. For memoryless channels with input constraints, asymptotic expansions of capacity in a small noise parameter are a well-developed topic \cite{HM09}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm,font=\small]
+\def\inp{0,0,1,1,1,0,1,0,0,0,1,1}
+\def\del{0,0,0,1,0,0,1,0,0,0,0,0}
+\node[anchor=east] at (-0.6,1.6) {input};
+\foreach \b [count=\i] in \inp {
+  \draw[fill=black!8] (\i-1,1.1) rectangle (\i,2.1);
+  \node at (\i-0.5,1.6) {\texttt{\b}};
+}
+\foreach \x in {3,6} { \draw[very thick,red!70!black] (\x+0.1,1.2) -- (\x+0.9,2.0); \draw[very thick,red!70!black] (\x+0.1,2.0) -- (\x+0.9,1.2); }
+\node[anchor=east] at (-0.6,-0.4) {output};
+\foreach \b [count=\i] in {0,0,1,1,0,0,0,0,1,1} {
+  \draw[fill=black!8] (\i-1+1,-0.9) rectangle (\i+1,0.1);
+  \node at (\i-0.5+1,-0.4) {\texttt{\b}};
+}
+\foreach \a/\b/\l in {0/2/2,2/5/3,5/6/1,6/7/1,7/10/3,10/12/2} {
+  \draw[thick,blue!60!black] (\a+0.08,2.35) -- (\b-0.08,2.35);
+  \node[blue!60!black,above] at ({(\a+\b)/2},2.35) {\scriptsize $\l$};
+}
+\node[anchor=west,text width=5.4cm] at (12.6,0.6) {\small Runs of the input have lengths $2,3,1,1,3,2$. Deleting a bit inside the run of three leaves three equally good explanations of the output. Deleting the singleton \texttt{1} merges two runs of zeros into one run of four.};
+\end{tikzpicture}
+\caption{A binary deletion channel. Two bits (crossed) are deleted; the receiver sees only the ten survivors. Blue bars mark the \emph{runs} (maximal blocks of equal bits) of the input and their lengths.}
+\label{fig:channel}
+\end{figure}
+
+\subsection{What was known for small deletion probability}
+
+Kanoria and Montanari \cite{KM13} (conference version \cite{KM10}; see also Kalai, Mitzenmacher and Sudan \cite{KMS10} for the first-order term) found the beginning of the small-$d$ expansion. In bits,
+\begin{equation}\label{eq:KM}
+\Cap(d)=1+d\log_2 d-A_1d+A_2d^2+O(d^{3-\epsilon}),\qquad A_1\approx1.15416377,\quad A_2\approx1.67814594,
+\end{equation}
+\cite[Theorem I.1]{KM13}. The proof identified an input process that is optimal to this order. Call a maximal block of equal bits a \emph{run}. The source $\Xd$ of \cite{KM13} sends runs that alternate between 0 and 1, with independent lengths drawn from
+\begin{equation}\label{eq:pk}
+p_k=2^{-k}\bigl(1+d\,z_k\bigr),\qquad z_k=k\ln k-ak,\qquad a=\tfrac12\E[G\ln G],
+\end{equation}
+where $\Pr(G=k)=2^{-k}$ for $k\ge1$. (For $d=0$ this is the fair coin, whose runs are geometric.) In the notation of \cite{KM13}, $p_L(l)=2^{-l}(1+d(l\ln l-c_2l/2))$ with $c_2=\sum_l2^{-l}l\ln l$, so $a=c_2/2\approx0.89314$. The logarithm in $z_k$ is natural: the theorem statement of \cite{KM13} writes $\ln$, and only that reading makes $\sum_kp_k=1$ to first order, although Section VI of \cite{KM13} prints $l\log l$ under its base-2 convention.
+
+Three remarks in \cite{KM13} frame the present paper.
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Conjecture VI.4} \cite[Section VI, p.~6214]{KM13} states that $I(\Xd)=\Cap-\Theta(d^4)$. The heuristic given there is that the optimal input should differ from $\Xd$ by $O(d^2)$, and a smooth rate function loses the square of that, $\Theta(d^4)$.
+\item After Theorem I.1 \cite[p.~6193]{KM13} the authors note that they cannot rule out that some source with independent, identically distributed run lengths achieves capacity on an interval $[0,d_0)$, and expect that computing the $d^3$ and $d^4$ terms would settle this question negatively.
+\item \textbf{Remark I.2} \cite{KM13} shows that Markov sources, and hidden Markov sources with a bounded number of states at the bit level, lose $\Omega(d^2)$; for first-order Markov sources the loss is about $0.10018\,d^2$ bits \cite[Theorem VI.1]{KM13}. Their open questions \cite[Section VI]{KM13} ask whether $\Cap$ has an expansion $1-d\log_2(1/d)-A_1d+\sum_{i\ge2}A_id^i$ and whether it converges, and what dependence between consecutive runs the next correction to the optimal input should have.
+\end{itemize}
+
+Two public research notes of December 2026 \cite{AIT3,AIT7}, which are AI-generated and marked unverified by their authors, contain parts of the present argument; \cref{sec:credit} states precisely what they contain. Khodaiemehr, Feng and Duman \cite{KFD26} optimise independent run laws numerically for constructive lower bounds, and Papailiopoulos \cite{Pap26} gives a computer-assisted approximation of the capacity, with certified error below $0.0095$ bits at every deletion probability, as the midpoint of explicit lower and upper bounds. Neither addresses the small-$d$ coefficients.
+
+\subsection{What ``run history'' means}
+
+A source that chooses each run length independently has no memory of earlier runs. A source with \emph{run history} may let the next run length depend on earlier ones. Two kinds of memory are compared below.
+\begin{itemize}[leftmargin=1.5em]
+\item \emph{Run-window memory} $\cM_k$: the next length depends on the previous $k$ run lengths (and the symbol). $\cM_0$ is the class of independent-run sources.
+\item \emph{Hidden run-boundary states} $\cH_k$: a hidden state with at most $k$ values is updated at each run boundary and may emit a whole run of any length.
+\end{itemize}
+These are memories \emph{at run boundaries}. A single state at a run boundary can emit a run of unbounded length, so these classes are much richer than bit-level Markov sources, which Remark I.2 of \cite{KM13} already excludes at order $d^2$.
+
+\subsection{Main results}
+
+Rates are in nats per input bit throughout; divide by $\ln2$ for bits. Write $b(d)=-d\ln d-(1-d)\ln(1-d)$, write $I_d(X)$ for the information rate of a stationary input $X$ (\cref{sec:setting}), and let $\Crun(d)$ be the supremum of $I_d(X)$ over stationary alternating sources whose run lengths are independent with one common law of finite mean.
+
+\begin{theorem}[Capacity as a pressure]\label{thm:pressure}
+There are absolute constants $c,c_0,C,R_0>0$ and, for every $R\ge R_0$, an explicit real function $g_R$ of $2R$ consecutive output bits, analytic in $d$, such that for $0<d\le c_0R^{-6}$
+\[
+\bigl|\Cap(d)+b(d)-(1-d)P(g_R)\bigr|\le Ce^{-cR},
+\]
+where $P$ denotes topological pressure on binary sequences. The bound holds without any restriction on the input law.
+\end{theorem}
+
+\begin{theorem}[Expansion to every order]\label{thm:expansion}
+For every fixed $j\ge0$ there are real numbers $\alpha_0,\dots,\alpha_j$ with $\Cap(d)+b(d)=\sum_{i=0}^j\alpha_id^i+O_j(d^{j+1})$ as $d\downarrow0$. The coefficients do not depend on $j$. Convergence of the series is not claimed.
+\end{theorem}
+
+\begin{theorem}[Kanoria--Montanari Conjecture VI.4]\label{thm:main}
+As $d\downarrow0$,
+\[
+\Cap(d)-I_d(\Xd)=Kd^4+O(d^5),\qquad \Cap(d)-\Crun(d)=\Theta(d^4),
+\]
+with $K=\tfrac14\E\,\inc(s,G)^2\in[19.5251513330126176,\,19.5251513330126177]$ nats, where $\inc$ is the explicit run increment of \cref{eq:inc}. In particular $K>0$, and no source with independent run lengths achieves capacity on any interval $[0,d_0)$.
+\end{theorem}
+
+\begin{corollary}[The cubic coefficient]\label[corollary]{cor:cubic}
+With $\alpha_0,\dots,\alpha_3$ as in \cref{thm:expansion}, $I_d(\Xd)+b(d)=\sum_{i=0}^3\alpha_id^i+O(d^4)$. Thus the capacity and the information rate of the single source $\Xd$ have the same expansion through order $d^3$, and the cubic capacity coefficient is that of $I_d(\Xd)$.
+\end{corollary}
+\begin{proof}
+Subtract \cref{thm:main} from \cref{thm:expansion} with $j=3$.
+\end{proof}
+
+\begin{theorem}[Order matters]\label{thm:witness}
+Let $\omega=00100\,00100\,00100$, $U=\omega\,101101\,\omega$ and $V=\omega\,101011\,\omega$. For every sequence $d_n\downarrow0$ and stationary inputs $X_n$ with $\Cap(d_n)-I_{d_n}(X_n)=o(d_n^4)$,
+\[
+\Pr(X_{n,1}^{36}=U)-\Pr(X_{n,1}^{36}=V)=2^{-36}\ln\!\Bigl(\frac{156250000}{600362847}\Bigr)d_n^2+o(d_n^2).
+\]
+The coefficient is negative, whereas $U$ and $V$ have the same number of runs of each length, even separately for each symbol.
+\end{theorem}
+
+\begin{theorem}[Fixed run memory is not enough]\label{thm:memory}
+For each fixed $k$, $\Cap-\Cap_{\cM_k}=\Theta_k(d^4)$ and $\Cap-\Cap_{\cH_k}=\Theta_k(d^4)$, where $\Cap_{\mathcal A}$ is the supremum of rates over the class $\mathcal A$. For memory $k(d)$ depending on $d$, the loss is $o(d^4)$ if and only if $k(d)\to\infty$, in either class.
+\end{theorem}
+
+\begin{theorem}[The price of $k$ run lengths]\label{thm:price}
+For each fixed $k\ge0$, $\Cap-\Cap_{\cM_k}=K_kd^4+o(d^4)$ and $\Cap-\Crun=K_0d^4+o(d^4)$, where $K_k$ is one half of the mean square of the part of an optimal second-order run-ending correction that the last $k$ lengths cannot predict (\cref{eq:Kk}). Moreover $0<K_k\le K_0<K$ and $K_k\sim2\cdot2^{-k}/k^2$ as $k\to\infty$.
+\end{theorem}
+
+\begin{theorem}[A uniform memory bound and a run-ending rule]\label{thm:uniform}
+Write $\Delta_k(d)=\Cap(d)-\Cap_{\cM_k}(d)$. There are absolute constants $C_1,B_1,d_0>0$ such that for all integers $k\ge0$ and all $0<d<d_0$,
+\[
+\Bigl|\sqrt{\Delta_k}-d^2\sqrt{K_k}\Bigr|\le C_1d^3+C_1d\,(\log_2(1/d))^{B_1}\,d^2\sqrt{K_k}.
+\]
+Consequently $\Delta_{k(d)}=O(d^6)$ if and only if $k(d)\ge2\log_2(1/d)-2\log_2\log_2(1/d)-O(1)$. An explicit run-ending rule (\cref{sec:uniform}) attains the upper bound; its window constant is not explicit.
+\end{theorem}
+
+The numerical values of the loss coefficients appear in \cref{tab:values}. \Cref{thm:pressure,thm:expansion,thm:main,thm:witness} form Part I, the answer to Conjecture VI.4. \Cref{thm:memory,thm:price,thm:uniform} form Part II, the value of run history. \Cref{thm:uniform} is the most intricate argument and the least independently checked; \cref{tab:claims} records this.
+
+\subsection{How the results answer the questions of Kanoria and Montanari}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X}
+\toprule
+Question or remark in \cite{KM13} & Answer here\\
+\midrule
+Conjecture VI.4: $I(\Xd)=\Cap-\Theta(d^4)$ & Proved, with the coefficient: $\Cap-I_d(\Xd)=Kd^4+O(d^5)$, $K\approx19.5252$ nats (\cref{thm:main}).\\
+p.~6193: can a source with i.i.d.\ runs achieve capacity on $[0,d_0)$? & No: $\Cap-\Crun=K_0d^4+o(d^4)$ with $K_0\approx0.0889$ nats (\cref{thm:main,thm:price}).\\
+Open question: does $\Cap$ have an expansion in powers of $d$ after the $d\log d$ term? Does it converge? & An asymptotic expansion exists to every fixed order (\cref{thm:expansion}); this improves the error $O(d^{3-\epsilon})$ in \eqref{eq:KM}. Through order $d^3$ it is the expansion of $I_d(\Xd)$ (\cref{cor:cubic}). Convergence is not addressed here; unverified notes report that the expansion of $I_d(\Xd)$ diverges \cite{AIT3d} and give numerical evidence that optimising over run laws does not restore convergence in a solvable model \cite{AIT8}.\\
+Open question: what dependence between consecutive runs should the next correction to the optimal input have? & The correction is a second-order change of the run-ending probability that depends on the age of the current run, the length $L$ of the last run of length at least two, and the number $t$ of single-bit runs since (\cref{eq:hazard}). Run-window memory of $k$ lengths leaves $K_kd^4$ (\cref{thm:price,thm:uniform}).\\
+Remark I.2: bounded-state Markov or hidden Markov sources lose $\Omega(d^2)$ & Consistent: those are bit-level states. Hidden states at run boundaries lose only $\Theta(d^4)$ for fixed $k$ (\cref{thm:memory}).\\
+Explicit constants in the error terms & Not addressed; no numerical capacity bound at fixed $d$ follows.\\
+\bottomrule
+\end{tabularx}
+\caption{The results set against the questions and remarks of \cite{KM13}.}
+\label{tab:KMquestions}
+\end{table}
+
+\subsection{What is new, and what is due to others}\label{sec:credit}
+
+The capacity characterisation used throughout is Dobrushin's \cite{Dob67}, as stated in \cite[Theorem II.1]{KM13}. Two public notes in a repository of AI-generated research attempts, dated 3 and 7 December 2026 \cite{AIT3,AIT7} (revision \texttt{4b4561a2}), both marked unverified there, contain several ingredients of the present argument:
+\begin{itemize}[leftmargin=1.5em]
+\item The note of 3 December \cite{AIT3} proves, for input laws whose cylinder probabilities are close to $2^{-n}$, an exponential localisation of the alignment term. Its ingredients reappear in \cref{sec:local}: the \emph{fixed survivor} that splits the embedding count, the cover of the remaining sites by noncoincidence intervals, the greedy longest-first selection with threefold enlargement, the forest of bit equalities, and the device of bounding sums over disjoint collections by a length choice at each start. The same note derives the output run law of a renewal input (\cref{lem:outputrun} below) by the parity argument of \cite[Lemma 5]{KFD26} (Lemma 8(ii) in its first version), gives the renewal cylinder formulas and the coupling of random-length outputs used in \cref{sec:upper}, obtains an asymptotic expansion of $I_d(\Xd)$ to every order (for the specific source $\Xd$, not for capacity) and a one-sided cubic capacity bound, and identifies the heavy-tail obstruction to a uniform converse.
+\item The note of 7 December \cite{AIT7} claims the lower-bound direction of Conjecture VI.4, namely $\liminf_{d\downarrow0}(\Cap-I_d(\Xd))/d^4\ge\Var(R_G)>0$, through second-order perturbations of the independent run law, and leaves the matching $O(d^4)$ converse and the role of dependence open. It introduces the \emph{anchor} (the centre of $00100$, which keeps its position in every embedding when at most two bits are deleted), used here in \cref{sec:witness}, and the mixed tilt--deletion coefficient that gives the formula \eqref{eq:gamma} for $\gamma$ (also in \cite{AIT3}).
+\end{itemize}
+Other notes in the same folder at the same revision, also unverified, treat adjacent questions. For $n$-bit blocks the optimised excess capacity is real-analytic at $d=0$ \cite{AIT2}, and its cubic coefficients converge as $n\to\infty$ to the cubic coefficient of $I_d(\Xd)$, for which \cite{AIT3} gives a convergent series that has not been evaluated; the passage from blocks to the capacity is left open there \cite{AIT3n}. \Cref{cor:cubic} supplies that passage at cubic order. The expansion of $I_d(\Xd)$ is reported to have zero radius of convergence \cite{AIT3d}, and in a solvable model of deletions within runs, optimising over run laws appears not to restore convergence \cite{AIT8}. None of these notes treats the converse or dependence between runs.
+
+The new contributions here are: the converse for \emph{all} input laws (\cref{thm:pressure}), through a penalty that charges exceptional alignments to output entropy (\cref{lem:penalty}) and an exact signed inverse of deletion whose positivity is proved (\cref{lem:blockreset}); the expansion of $\Cap$ itself to every order; the matching upper bound $O(d^4)$ in \cref{thm:main} and the value of $K$; an independent proof that $K>0$ by a finite witness (\cref{thm:witness}); and Part II. If the claim of \cite{AIT7} holds, its optimal gain $\Var(R_G)$ must equal $K-K_0=19.43625736844\ldots$ nats (\cref{sec:consistency}). The alternating-segment counting behind \cref{lem:factor} is related to Singhvi, Sabary, Bar-Lev and Yaakobi \cite[Lemma 4 and Theorem 4]{SSBY25}.
+
+\subsection{How to read this paper}
+
+\Cref{sec:setting} fixes notation and recalls pressure; \cref{tab:notation} lists the symbols. \Cref{sec:overview} explains the proof in five steps with a dependency diagram (\cref{fig:roadmap}). Part I (\cref{sec:local,sec:upper,sec:renewal,sec:witness}) proves \cref{thm:pressure,thm:expansion,thm:main,thm:witness}. Part II (\cref{sec:memory,sec:price,sec:uniform}) proves \cref{thm:memory,thm:price,thm:uniform}. \Cref{sec:numbers} gives the numerical values and how they were computed, \cref{sec:consistency} the consistency checks, and \cref{sec:limits} the limitations. A reader interested only in the conjecture can stop after \cref{sec:witness}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Claim & Status & Where proved & How checked\\
+\midrule
+\cref{thm:pressure}: capacity as pressure, all inputs & Proved & \cref{sec:local,sec:upper} & Proof read and audited; positivity of the signed inverse and thinning identity checked on a small example (\cref{sec:consistency})\\
+\cref{thm:expansion}: expansion to every order & Proved & \cref{sec:renewal} & Proof read and audited; first two coefficients reproduce $A_1,A_2$ of \cite{KM13}\\
+\cref{thm:main}: $\Cap-I_d(\Xd)=Kd^4+O(d^5)$, $K>0$; $\Cap-\Crun=\Theta(d^4)$ & Proved & \cref{sec:renewal,sec:witness} & Proof read and audited; value of $K$ by interval arithmetic, independent decimal recomputation and Monte Carlo\\
+\cref{cor:cubic}: $\Cap$ and $I_d(\Xd)$ agree through $d^3$ & Proved & after \cref{thm:main} & Immediate from \cref{thm:expansion,thm:main}\\
+\cref{thm:witness}: order matters & Proved & \cref{sec:witness} & Exact rational value of $e^{\Delta}$ recomputed; localisation checked from first principles in random contexts\\
+\cref{thm:memory}: fixed memory loses $\Theta(d^4)$ & Proved & \cref{sec:memory} & Proof read and audited; closed form of $J_\ell$ checked for $\ell\le20$\\
+\cref{thm:price}: $K_k$ and its asymptotics & Proved & \cref{sec:price} & Run decomposition checked on all words of length $\le18$; $K_k$ recomputed independently\\
+\cref{thm:uniform}: uniform bound, threshold, rule & Proved, most intricate & \cref{sec:uniform} & Proof read and audited; no numerical check possible (constants not explicit)\\
+Numerical values (\cref{tab:values}): $K$, $K-K_0$, $K_0,\dots,K_5$, $K_8$ & Rigorous enclosures & \cref{sec:numbers}, \cref{app:tails} & Interval arithmetic with derived tail bounds; independent recomputation agrees to $10^{-18}$\\
+\bottomrule
+\end{tabularx}
+\caption{Claims, status and checks. ``Proved'' means a complete proof is given here; ``read and audited'' means that the proof was read by an AI reviewer and audited adversarially by a second AI model, which is not peer review.}
+\label{tab:claims}
+\end{table}
+
+\section{Setting and notation}\label{sec:setting}
+
+\subsection{Runs, renewal sources and units}
+
+All logarithms are natural, and rates are in nats per \emph{input} bit. A \emph{run} of a binary word is a maximal block of equal symbols; runs of length one are \emph{singletons}, runs of length at least two are \emph{long}. A stationary \emph{alternating renewal source} with run law $(p_k)_{k\ge1}$ of finite mean $\mu=\sum kp_k$ emits runs of alternating symbols with independent lengths of law $p$; stationarity means that the run covering the origin has the length-biased law $kp_k/\mu$ with a uniformly placed origin, and the first symbol is fair. The fair coin is the renewal source with $p_k=2^{-k}$, the law of $G$.
+
+\subsection{Embeddings and the alignment identity}
+
+Let $x=x_1\cdots x_n$ be a word and $D\subseteq[n]$ a \emph{deletion mask}. The \emph{trace} $y$ is the subsequence of $x$ at the positions not in $D$, the \emph{survivors}. An \emph{embedding} of $y$ into $x$ is an increasing map $e:[|y|]\to[n]$ with $x_{e(i)}=y_i$; the survivors define the \emph{actual} embedding $e_D$. The \emph{rank} of a survivor is its index in $y$. Let $N(x,D)$ be the number of embeddings of the trace into $x$ (at least one), and define the \emph{alignment reward}
+\[
+\cL_d(x)=\E_D\ln N(x,D),\qquad \cL_d(\varnothing)=0,
+\]
+where $D$ contains each position independently with probability $d$.
+
+\begin{lemma}[Alignment identity]\label{lem:identity}
+For every law of $X_1^n$ with channel output $Y$,
+\begin{equation}\label{eq:identity}
+I(X_1^n;Y)=H(Y)-nb(d)+\E\,\cL_d(X_1^n).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Given $X=x$ and $Y=y$, the masks that produce $y$ correspond bijectively to embeddings of $y$ into $x$, and they all have probability $d^{n-|y|}(1-d)^{|y|}$. The posterior of the mask is therefore uniform on $N(x,D)$ elements, so $H(D\mid X,Y)=\E\ln N(X,D)$. Since $Y$ is a function of $(X,D)$ and $D$ is independent of $X$, $H(Y\mid X)=H(D\mid X)-H(D\mid X,Y)=nb(d)-\E\cL_d(X)$.
+\end{proof}
+
+By Dobrushin's theorem \cite{Dob67}, \cite[Theorem II.1]{KM13}, $\Cap(d)=\lim_n n^{-1}\max I(X_1^n;Y)$. For a stationary input $X$ the limit $I_d(X)=\lim_nn^{-1}I(X_1^n;Y)$ exists by subadditivity (revealing the boundary between the outputs of two blocks can only increase mutual information, and the conditional entropies then add), and $I_d(X)\le\Cap(d)$ because each block mutual information is at most the block maximum.
+
+For a word $x_1^r$ put
+\[
+f_r(x_1^r)=\cL_d(x_1^r)-\cL_d(x_2^r),\qquad \Lambda(x_1^r,D)=\ln\frac{N(x_1^r,D)}{N(x_2^r,D\cap[2,r])}.
+\]
+Then $\cL_d(x_1^n)=\sum_{i=1}^nf_{n-i+1}(x_i^n)$ by telescoping over suffixes, and $f_r=\E_D\Lambda$.
+
+\begin{lemma}\label{lem:posterior}
+$\Lambda(x_1^r,D)$ is minus the logarithm of the posterior probability, given $x_1^r$ and the trace, of the actual decision (kept or deleted) at position~1. Consequently $0\le f_r\le b(d)$ and $\E[\Lambda^2]\le\sup_{p\in[0,1]}\bigl(p\ln^2p+(1-p)\ln^2(1-p)\bigr)<0.6$.
+\end{lemma}
+
+\begin{proof}
+If position 1 is kept, the embeddings of $y$ that use site 1 for rank 1 correspond to embeddings of $y_2y_3\cdots$ into $x_2^r$; if it is deleted, the embeddings avoiding site 1 correspond to embeddings of $y$ into $x_2^r$. In both cases the trace of $x_2^r$ under $D\cap[2,r]$ is the word being embedded, so the number of embeddings consistent with the actual first decision is $N(x_2^r,D\cap[2,r])$ and the posterior of that decision is the ratio in $\Lambda$. Hence $f_r=H(D_1\mid Y)\le H(D_1)=b(d)$ given $x_1^r$. Conditional on the trace the actual decision is distributed according to its posterior $p$, so $\E[\Lambda^2\mid y]=p\ln^2p+(1-p)\ln^2(1-p)$.
+\end{proof}
+
+For a function $f$ of $r$ consecutive symbols and a word $w$, write $S_f(w)$ for the sum of $f$ over the starts of $w$ that have a full window of $r$ symbols in $w$.
+
+\subsection{Pressure}
+
+A \emph{potential of range $k$} is a function of $k$ consecutive bits. For a real potential $u$ of range $k$ define its \emph{pressure} and its \emph{deficit} at a stationary law $\nu$ by
+\[
+P(u)=\lim_{m\to\infty}\frac1m\ln\sum_{|y|=m}e^{S_u(y)},\qquad \Def_\nu(u)=P(u)-\sh(\nu)-\nu u,
+\]
+where $\sh(\nu)$ is the entropy rate of $\nu$ and $\nu u$ the expectation of $u$ under $\nu$. The finite Gibbs inequality gives $\Def_\nu(u)\ge0$; this is the variational principle of thermodynamic formalism \cite{Rue04,Bow75,Wal82}. On the $2^k$ states of $k$ previous bits let $\bA_u$ be the matrix that appends one bit and shifts, with weight $\tfrac12e^{u}$ evaluated on the new state. For real $u$ it is primitive, and $P(u)=\ln2+\ln r_u$ with $r_u$ its Perron root. Normalising a transition $s\to s'$ by $\mathbf v(s')/(r_u\mathbf v(s))$, with $\mathbf v$ a positive right eigenvector, gives a stationary Markov source $\mu_u$ (the \emph{equilibrium state} of $u$) with $\Def_{\mu_u}(u)=0$.
+
+\begin{lemma}\label{lem:transition}
+For real $u$ of range $k$ and every state $s$, $\bigl|\ln\bigl(2\Pr_{\mu_u}(\text{next bit}=b\mid s)\bigr)\bigr|\le(2k+2)\|u\|_\infty$.
+\end{lemma}
+
+\begin{proof}
+Entries of $\bA_u^k$ lie between $2^{-k}e^{-k\|u\|_\infty}$ and $2^{-k}e^{k\|u\|_\infty}$, since a word of $k$ bits determines the final state. Hence ratios of entries of $\mathbf v=r_u^{-k}\bA_u^k\mathbf v$ lie in $[e^{-2k\|u\|_\infty},e^{2k\|u\|_\infty}]$, and the row sums of $\bA_u$ give $e^{-\|u\|_\infty}\le r_u\le e^{\|u\|_\infty}$. The transition probability is $\tfrac12e^{u}\mathbf v(s')/(r_u\mathbf v(s))$.
+\end{proof}
+
+The \emph{asymptotic covariance} of two local functions under fair bits is
+\begin{equation}\label{eq:cV}
+\cV(F,G)=\sum_{i\in\mathbb Z}\Cov_0(F,G\circ\theta^i),
+\end{equation}
+where $\Cov_0$ is the covariance under independent fair bits on $\mathbb Z$ and $\theta$ is the shift; only overlapping supports contribute. It is a positive semidefinite form, equal to the Hessian of the pressure at zero (\cref{lem:analytic}). In dynamics it is the Green--Kubo variance, or pressure metric \cite{PP90}.
+
+\begin{table}[p]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+Symbol & Meaning & Where\\
+\midrule
+$d$, $b(d)$ & deletion probability; binary entropy in nats & \cref{sec:intro}\\
+$\Cap(d)$, $I_d(X)$ & capacity; information rate of a stationary input (nats per input bit) & \cref{sec:setting}\\
+$\Xd$, $p_k$, $z_k$, $a$ & Kanoria--Montanari source, its run law, tilt, $a=\frac12\E G\ln G=c_2/2$ & \eqref{eq:pk}\\
+$G$ & geometric length, $\Pr(G=k)=2^{-k}$, $k\ge1$ & \eqref{eq:pk}\\
+$\Crun$, $\Cap_{\cM_k}$, $\Cap_{\cH_k}$ & best rates of independent-run, run-window and hidden-state sources & \cref{sec:memory}\\
+$D$, $e_D$, $N(x,D)$ & deletion mask, actual embedding, number of embeddings & \cref{sec:setting}\\
+$\cL_d(x)$, $f_r$, $\Lambda$ & alignment reward, its one-step difference, the log ratio & \cref{lem:identity}\\
+$\cB_r$, $\bad_R(y)$ & exceptional output words; their maximal disjoint packing length & \cref{sec:local}\\
+$T_u$, $\xi$ & signed thinning operator; $\xi=-d/(1-d)$ & \cref{sec:upper}\\
+$g_R$ & output alignment potential of range $2R$ & \eqref{eq:gR}\\
+$P(u)$, $\Def_\nu(u)$, $\mu_u$ & pressure, deficit, equilibrium state & \cref{sec:setting}\\
+$\bA_u$ & transfer matrix on $k$-bit states & \cref{sec:setting}\\
+$\cV(F,G)$ & asymptotic covariance under fair bits & \eqref{eq:cV}\\
+$\Psi_d$, $Q_d$, $q_j$ & input and output run generating functions; output run law of $\Xd$ & \eqref{eq:Q}\\
+$v_R$, $u_R$, $W_R$ & output and input run potentials; second-order potential difference & \cref{sec:renewal}\\
+$\omega$, $U$, $V$, $\Delta$ & flank word, witness words, witness log ratio & \cref{thm:witness}\\
+$\phi(j)$ & $j\ln j$, with $\phi(0)=0$ & \eqref{eq:factor}\\
+$\Phi$, $H(L,t,M)$, $J(x)$ & run term, stretch term, finite second-order reward & \eqref{eq:factor}\\
+$\gamma(j)$, $\sigma(j)$ & $[d^2]\ln(2^jq_j)$; $\Phi(j)-\gamma(j)$ & \eqref{eq:gamma}\\
+$s=(L,t)$ & last long run length, number of singletons since & \cref{sec:price}\\
+$\bar H(L,t)$, $\bar H_0$, $\lambda$ & expected unfinished stretch term, its mean, centring constant & \eqref{eq:inc}\\
+$\inc(s,j)$ & centred run increment & \eqref{eq:inc}\\
+$\alpha$, $\chi$, $h(s,\alpha)$ & age of the current run, change sign, hazard correction & \eqref{eq:hazard}\\
+$\mathbf r_k$, $h_k$ & previous $k$ run lengths; $h_k=\E[h\mid\alpha,\mathbf r_k]$ & \cref{sec:price}\\
+$K$, $K_k$ & loss coefficients & \eqref{eq:Kk}\\
+\bottomrule
+\end{tabularx}
+\caption{Notation. Constants $c,C>0$ change from line to line and do not depend on $d$ or on the range $R$; sans-serif $\Cap$ is always capacity.}
+\label{tab:notation}
+\end{table}
+
+\section{Overview of the proof}\label{sec:overview}
+
+The proof of Part I has five steps; \cref{fig:roadmap} shows how they depend on each other.
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Write information as entropy plus a reward.} By \cref{lem:identity}, mutual information is output entropy plus the alignment reward $\cL_d$, an average of log counts of embeddings.
+\item \textbf{Localise the reward for every input.} The reward is a sum over positions of a quantity that depends, with overwhelming probability, only on the next $R$ input bits. The exception is a highly structured stretch of input, which an \emph{arbitrary} input may produce often. Such stretches leave recognisable exceptional words in the output, and their frequency is charged to a loss of output entropy (\cref{sec:local}, \cref{lem:penalty}).
+\item \textbf{Move the reward to the output.} A signed inverse $T_\xi$ of deletion turns the input reward into an output potential $g_R$ of range $2R$. Capacity is then at most $(1-d)$ times the pressure of $g_R$, the best possible entropy plus reward on the output side.
+\item \textbf{Realise the maximiser.} The equilibrium state of $g_R$ is a Markov law on outputs. Inverting deletion on it gives signed input weights, and a block reset argument shows they are positive. This input attains the bound, proving \cref{thm:pressure}.
+\item \textbf{Compare with the renewal source.} The output of $\Xd$ is again a renewal process, close to the equilibrium state of a run potential $v_R$. The difference $g_R-v_R$ is a constant plus $d^2W_R$, so the loss is half the asymptotic variance of $W_R$, times $d^4$. A finite word pair shows that $W_R$ is not equivalent to a function of run lengths, so the variance is positive.
+\end{enumerate}
+
+Part II asks how much of $W_R$ a source with limited run history can reproduce. The variance of $W_\infty$ equals the mean square of a \emph{hazard correction} $h$, a second-order change in the probability of ending the current run (\cref{eq:hazard}). A source that remembers $k$ run lengths can reproduce the conditional expectation of $h$ given those lengths, and the loss coefficient $K_k$ is half the mean square of the rest.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,x=3.45cm,y=-1.85cm,
+  box/.style={draw,rounded corners,align=center,inner sep=3pt,text width=2.7cm,minimum height=1.0cm},
+  new/.style={box,fill=blue!8},
+  old/.style={box,fill=black!6},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[old] (id) at (0,0) {Identity\\(\cref{lem:identity})};
+\node[old] (loc) at (1,0) {Fixed survivors, cover, forest count (\cref{sec:local})};
+\node[new] (pen) at (2,0) {Uniform localisation, penalty (\cref{lem:localise,lem:penalty})};
+\node[new] (up) at (3,0) {Upper bound by pressure (\cref{prop:upper})};
+\node[new] (A) at (2,1) {\textbf{\cref{thm:pressure}}: capacity as pressure};
+\node[new] (inv) at (3,1) {Signed inverse, block reset (\cref{lem:blockreset})};
+\node[new] (int) at (0,2) {Shrinking-disc interpolation (\cref{lem:interp})};
+\node[new] (B) at (1,2) {\textbf{\cref{thm:expansion}}: all orders};
+\node[old] (ren) at (3,2) {Renewal output law (\cref{lem:outputrun})};
+\node[new] (W) at (1,3) {\textbf{\cref{thm:witness}}: witness (anchor as in \cite{AIT7})};
+\node[new] (C) at (2,3) {\textbf{\cref{thm:main}}: $Kd^4$ and $K>0$};
+\node[new] (II) at (2,4) {Part II:\\\cref{thm:memory,thm:price,thm:uniform}};
+\draw[arr] (id) -- (loc); \draw[arr] (loc) -- (pen); \draw[arr] (pen) -- (up);
+\draw[arr] (up) -- (inv); \draw[arr] (inv) -- (A);
+\draw[arr] (int) -- (B); \draw[arr] (A) -- (B);
+\draw[arr] (A) -- (C); \draw[arr] (ren) -- (C); \draw[arr] (W) -- (C);
+\draw[arr] (C) -- (II); \draw[arr] (W) -- (II);
+\end{tikzpicture}
+\caption{Dependencies in the proof of Part I. Grey: steps whose ideas appear in the December 2026 notes \cite{AIT3,AIT7} or in \cite{KFD26}, with proofs given here. Blue: new here, or new in the generality used here.}
+\label{fig:roadmap}
+\end{figure}
+
+\partheading{Part I. Capacity as pressure and Conjecture VI.4}
+
+\section{Localising the alignment reward for every input}\label{sec:local}
+
+This section shows that the alignment reward of an arbitrary word $x$ is, up to small errors, a sum of local terms $f_R$ over windows of $R$ input bits, except on structured stretches that leave a trace in the output. The fixed-survivor and counting ideas are those of \cite[Section 1]{AIT3}, where they serve input laws close to the fair coin; the uniform version and the penalty are new. Throughout, $\eta=0.005$ and $R$ is large.
+
+\subsection{Fixed survivors}
+
+\begin{definition}
+Let $D$ be a mask on a word $x$, with trace $y$. A survivor at site $j$ with rank $i$ is \emph{fixed} if every embedding $e$ of $y$ into $x$ has $e(i)=j$.
+\end{definition}
+
+\begin{lemma}[A fixed survivor splits the count]\label{lem:fixed}
+Let $D$ be a mask on $x_1^n$ with a fixed survivor at a site $j\in\{2,\dots,R\}$, $R\le n$. Then $\Lambda(x_1^n,D)=\Lambda(x_1^R,D\cap[1,R])$.
+\end{lemma}
+
+\begin{proof}
+The site $j$ is also fixed in the three related words $x_2^n$, $x_1^R$ and $x_2^R$ with the restricted masks. For $x_2^n$: an embedding of its trace that moved the rank of $j$ would extend to an embedding of $y$ into $x_1^n$ (prepend site 1 if position 1 survives, otherwise use it unchanged) that also moves it. For the prefixes: an embedding of the prefix trace that moved the rank of $j$ would extend, by mapping the later survivors to their actual sites, to an embedding of $y$ that moves it. In each of the four words every embedding passes through $j$ at the same rank, so the number of embeddings is the product of a left factor (embeddings of the part of the trace before $j$ into the part of the word before $j$) and a right factor. The left factors of $x_1^n$ and $x_1^R$ agree, as do those of $x_2^n$ and $x_2^R$; the right factors cancel in each ratio.
+\end{proof}
+
+\subsection{Bad words and their number}
+
+\begin{definition}[Bad words]\label[definition]{def:bad}
+A word $x_1^\ell$ is \emph{bad} if there are disjoint subintervals $I_1,\dots,I_m\subseteq[1,\ell]$ of total length at least $(\ell-1)/3$ and, on each $I_q$, two masks $D_q,D'_q\subseteq I_q$ with the same trace on $I_q$ such that the two embeddings of that trace have no rank mapped to the same site, each mask deletes at least one site of $I_q$, and $\sum_q|D_q|\le\eta\ell$. Empty traces are allowed (for example a single deleted site).
+\end{definition}
+
+\begin{lemma}[No fixed survivor forces a bad prefix]\label{lem:cover}
+Let $D$ be a mask on $x_1^n$, $n\ge R$, with no fixed survivor in $\{2,\dots,R\}$. There is $\ell\in[R,n]$, determined by $x$ and $D$, such that the intervals of the construction below cover $[2,\ell]$. If $D$ deletes at most $\eta\ell$ sites of $[1,\ell]$, then $x_1^\ell$ is bad.
+\end{lemma}
+
+\begin{proof}
+For each site $s\in[2,R]$ define an interval $I(s)\ni s$. If $s\in D$, let $I(s)=\{s\}$ with both masks equal to $\{s\}$. If $s$ is a survivor of rank $i$, it is not fixed, so some embedding $e'$ of the trace has $e'(i)\ne s=e_D(i)$. Call a rank $i'$ \emph{coincident} if $e'(i')=e_D(i')$; add sentinel coincident ranks $0$ and $|y|+1$ at sites $0$ and $n+1$. Let $i^-<i<i^+$ be the nearest coincident ranks and $I(s)$ the open interval of sites strictly between $e_D(i^-)$ and $e_D(i^+)$. On $I(s)$ the restrictions of $e_D$ and $e'$ embed the same subword with no coincidence. Each deletes at least one site of $I(s)$: an embedding without deletion would map the ranks onto all of $I(s)$, the other embedding maps the same number of ranks into $I(s)$ increasingly, so the two would coincide. Both delete the same number of sites.
+
+Every $I(s)$ meets $[2,R]$, so with $\ell$ the maximum of $R$ and all right endpoints, the union of the $I(s)$ covers $[2,\ell]$, and all intervals lie in $[1,\ell]$. Select a longest interval, discard every interval meeting it, and repeat until none is left (a discrete Vitali covering). An interval meeting a selected interval $I$ of at least its length lies in the enlargement of $I$ by $|I|-1$ sites on each side, of length at most $3|I|$. Hence the selected intervals have total length at least $(\ell-1)/3$. Their masks from $D$ delete at most $|D\cap[1,\ell]|\le\eta\ell$ sites in total.
+\end{proof}
+
+\begin{lemma}[Bad words are rare]\label{lem:count}
+There is $c>0$ such that for all large $\ell$ at most $2^\ell e^{-c\ell}$ words of length $\ell$ are bad. Let $\cB_r$ consist of the words of length $r$ obtained from a bad word of length $\ell\ge R$ by removing at most $\eta\ell$ symbols. Then
+\begin{equation}\label{eq:Bcount}
+\cB_r=\varnothing\quad(r<(1-\eta)R),\qquad |\cB_r|\le2^re^{-cr}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Each subinterval carries at least one deletion of the first mask, so there are at most $\eta\ell$ subintervals. Their starts and ends are two subsets of $[1,\ell]$ of size at most $\eta\ell$, and the sites deleted by the two families of masks are two more such subsets: at most $e^{4\ell b(\eta)}$ choices. Fix them. On a subinterval of length $l$ with $k$ deletions per mask, the two embeddings impose the $l-k$ equalities $x_{e(i)}=x_{e'(i)}$. Draw an edge from $e(i)$ to $e'(i)$ for each rank. Every site has in-degree and out-degree at most one and there are no loops, so a cycle would be directed, and $e'\circ e^{-1}$ would permute its sites increasingly, hence trivially, a contradiction. The graph is a forest, so the $l-k$ equalities are independent and leave $2^k$ choices on that subinterval. Over all subintervals at least $(\ell-1)/3-\eta\ell$ independent equalities are imposed, so the number of bad words is at most
+\[
+e^{4\ell b(\eta)}\,2^{\ell-(\ell-1)/3+\eta\ell}.
+\]
+For $\cB_r$, note $r\le\ell\le r/(1-\eta)$, one more subset specifies the removed symbols, and $2^\ell\le2^r2^{\eta\ell}$. Thus $|\cB_r|\le\sum_{r\le\ell\le r/(1-\eta)}2^r\exp\bigl(\ell(5b(\eta)+2\eta\ln2)-(\ell-1)(\ln2)/3\bigr)$. With $\eta=0.005$ we have $5b(\eta)+2\eta\ln2=0.1643<0.2310=(\ln2)/3$, which gives \eqref{eq:Bcount} with $c=0.06$ for large $r$. Since $\ell\ge R$ and $r\ge(1-\eta)\ell$, $\cB_r$ is empty for $r<(1-\eta)R$.
+\end{proof}
+
+\subsection{Uniform localisation}
+
+For an output word $y$ let $\bad_R(y)$ be the largest total length of a family of disjoint intervals of $y$ whose words lie in the corresponding sets $\cB_r$.
+
+\begin{lemma}[Uniform localisation]\label{lem:localise}
+There are $c,C>0$ such that for $R$ large, $0<d\le\eta/2$ and every word $x$ of length $n$,
+\begin{equation}\label{eq:localise}
+\bigl|\cL_d(x)-S_{f_R}(x)\bigr|\le Rb(d)+Cne^{-cR}+\tfrac{6}{1-\eta}\,b(d)\,\E\bigl[\bad_R(Y)\mid x\bigr].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $\cL_d(x)=\sum_if_{n-i+1}(x_i^n)$. The last $R-1$ suffixes have no full window and contribute at most $(R-1)b(d)$ by \cref{lem:posterior}. For each other start $i$ compare $f_{n-i+1}(x_i^n)$ with $f_R(x_i^{i+R-1})$.
+
+\emph{Marking.} Mark the start $i$ if some prefix $x_i^{i+\ell-1}$ with $\ell\ge R$ is bad. Marking depends on $x$ only, not on the mask.
+
+\emph{Unmarked starts.} If the two log ratios differ for a mask $D$, then by \cref{lem:fixed} there is no fixed survivor in relative positions $2,\dots,R$, and by \cref{lem:cover} the prefix of length $\ell$ (which depends on $D$) is bad unless $D$ deletes more than $\eta\ell$ of its sites. As $i$ is unmarked, the second alternative holds. The length $\ell$ depends on the mask, so we bound the union of the mask-free events $E_\ell=\{\text{more than }\eta\ell\text{ deletions among the first }\ell\text{ sites}\}$, $\ell\ge R$. For $d\le\eta/2$ the binomial tail gives $\Pr(\bigcup_{\ell\ge R}E_\ell)\le Ce^{-cR}$. By \cref{lem:posterior} and Cauchy--Schwarz the expected difference of the two log ratios is at most $2\cdot0.8\,(Ce^{-cR})^{1/2}$.
+
+\emph{Marked starts.} Each contributes at most $b(d)$, since both terms lie in $[0,b(d)]$. For each marked start choose a bad prefix starting there, and select disjoint ones by the longest-first rule of \cref{lem:cover}; the selected prefixes have total length at least one third of the number of marked starts, and the selection does not depend on the mask. A selected prefix of length $\ell$ in which at most $\eta\ell$ sites are deleted produces an output word in $\cB_r$ with $r\ge(1-\eta)\ell$, and the outputs of disjoint input intervals are disjoint. For $d\le\eta/2$ and large $R$ this event has probability at least $1/2$. By linearity, with no independence assumption,
+\[
+\E[\bad_R(Y)\mid x]\ge\tfrac12(1-\eta)\sum_{\rm selected}\ell\ge\tfrac16(1-\eta)\,\#\{\text{marked starts}\}.
+\]
+Summing the three contributions proves \eqref{eq:localise}.
+\end{proof}
+
+\section{Moving the optimisation to the output}\label{sec:upper}
+
+\subsection{A signed inverse of deletion}
+
+For a bounded function $f$ of $r$ symbols and $|u|<1$ define $T_uf$ on infinite words by
+\[
+T_uf(x)=\sum_{1=i_1<i_2<\dots<i_r}\ \prod_{q=1}^{r-1}(1-u)u^{i_{q+1}-i_q-1}\ f(x_{i_1},\dots,x_{i_r}).
+\]
+For $u=d$ this is the expectation of $f$ on the first $r$ symbols of the thinned sequence, given that position 1 survives. For small negative $u$ it is an absolutely convergent signed series. Write $T_u^{[s]}$ for the same sum restricted to $i_r\le s$, without renormalisation.
+
+\begin{lemma}[Inverse thinning]\label{lem:inverse}
+Let $\xi=-d/(1-d)$. For bounded $f$ of finitely many symbols and $0\le d<1/3$, $T_dT_\xi f=f$, where $T_d$ acts on the function $T_\xi f$ of the whole future by averaging over the thinned sequence started at position 1.
+\end{lemma}
+
+\begin{proof}
+A gap of $T_u$ has generating function $G_u(z)=(1-u)z/(1-uz)$. Composing, a gap of $T_\xi$ in the thinned sequence consists of independent gaps of $T_d$, and distinct gaps of $T_\xi$ use disjoint blocks of them, so the composed gap has generating function $G_\xi(G_d(z))=G_{d+\xi-d\xi}(z)=G_0(z)=z$. The interchange of sums is justified by absolute convergence for $|\xi|<1/2$.
+\end{proof}
+
+For the rest of Part I fix a small absolute constant $c_0$ and take $R$ large and $0<d\le c_0R^{-6}$. Define the \emph{output alignment potential}
+\begin{equation}\label{eq:gR}
+g_R=(1-d)^{-1}T_\xi^{[2R]}f_R,
+\end{equation}
+a function of $2R$ consecutive bits.
+
+\begin{lemma}\label{lem:gR}
+\textup{(a)} $\|(1-d)T_dg_R-f_R\|_\infty\le C2^{-R}$.
+\textup{(b)} For every word $x$ of length $n$, $\bigl|\E[S_{g_R}(Y)\mid x]-S_{f_R}(x)\bigr|\le CR+Cn2^{-R}$.
+\textup{(c)} For complex $|d|\le2c_0R^{-6}$, $g_R$ is analytic in $d$ and $\|g_R\|_\infty\le CR^2|d|$.
+\end{lemma}
+
+\begin{proof}
+(a) By \cref{lem:inverse}, $(1-d)T_dg_R-f_R=-T_d(T_\xi-T_\xi^{[2R]})f_R$. A choice of $R-1$ gaps with $j$ skipped sites in total has last position $R+j$ and absolute weight $\binom{R-2+j}{j}|1-\xi|^{R-1}|\xi|^j$. Multiplying by $2^{j-R}\ge1$ for $j>R$ and summing over all $j$ bounds the tail by $2^{-R}|1-\xi|^{R-1}(1-2|\xi|)^{-(R-1)}\le C2^{-R}$, as $R|\xi|\to0$; and $\|f_R\|_\infty\le b(d)$.
+
+(b) Extend $x$ arbitrarily to the right and thin the infinite word. The expected sum of $g_R$ over output positions of surviving input sites $i\le n$, each evaluated on the thinned extension, equals $\sum_{i\le n}(1-d)T_dg_R(x_i^\infty)$. It differs from $\E[S_{g_R}(Y)\mid x]$ only at the last $2R-1$ output positions, and by (a) it differs from $S_{f_R}(x)$ by at most $Cn2^{-R}$ plus the $R-1$ starts without a full input window. Each exceptional term is at most $\|g_R\|_\infty+b(d)$.
+
+(c) $f_R$ is the polynomial $\sum_{D\ne\varnothing}d^{|D|}(1-d)^{R-|D|}\Lambda(x_1^R,D)$ with $|\Lambda|\le R\ln2$, and $\sum_{D\ne\varnothing}|d|^{|D|}|1-d|^{R-|D|}\le R|d|(1+2|d|)^{R-1}$. The weights of $T_\xi^{[2R]}$ are analytic in $d$ with absolute sum bounded by $((1+|\xi|)/(1-|\xi|))^{R}\le C$.
+\end{proof}
+
+\subsection{The cost of exceptional words}
+
+Let $Q_m$ be the law on words of length $m$ proportional to $e^{S_{g_R}(y)}$.
+
+\begin{lemma}[Penalty moment]\label{lem:penalty}
+There are $\beta,c,C>0$ such that for all $m$, with $g_R$ as above,
+\begin{equation}\label{eq:penalty}
+\E_{Q_m}e^{\beta\,\bad_R(Y)}\le\exp\bigl(Cme^{-cR}\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix an interval of length $r\ge(1-\eta)R$ and condition on all symbols outside it. Only the $r+2R$ windows meeting the interval depend on its content, so the conditional law has density at most $\exp(2(r+2R)\|g_R\|_\infty)\le e^{r\epsilon}$ relative to the uniform law, with $\epsilon=CR^2d\to0$ (as $r\ge R/2$ and $\|g_R\|_\infty\le CR^2d$). By \eqref{eq:Bcount} the conditional probability that the interval carries a word of $\cB_r$ is at most $e^{-cr}$ after decreasing $c$. For disjoint intervals the bounds multiply, by conditioning on one interval at a time; no independence is used. Now $e^{\beta\bad_R(y)}$ is at most the sum, over all families of disjoint intervals (including the empty family), of $e^{\beta\sum r}$ times the indicator that every interval carries an exceptional word. Taking expectations and then dropping disjointness, which only adds terms, a family is a choice at each start position of either nothing or a length $r\ge(1-\eta)R$:
+\[
+\E_{Q_m}e^{\beta\bad_R(Y)}\le\Bigl(1+\sum_{r\ge(1-\eta)R}e^{-(c-\beta)r}\Bigr)^m\le\exp\bigl(Cme^{-cR}\bigr)
+\]
+for $\beta<c/2$ and a smaller $c$.
+\end{proof}
+
+\subsection{The upper bound}
+
+\begin{proposition}[Upper bound by pressure]\label[proposition]{prop:upper}
+For $R\ge R_0$ and $0<d\le c_0R^{-6}$,
+\begin{equation}\label{eq:upper}
+\Cap(d)+b(d)\le(1-d)P(g_R)+Ce^{-cR}.
+\end{equation}
+For a stationary input $X$ whose infinite thinned sequence, started at the first survivor, has law $\nu$,
+\begin{equation}\label{eq:halfdef}
+I_d(X)+b(d)\le(1-d)\bigl[P(g_R)-\tfrac12\Def_\nu(g_R)\bigr]+Ce^{-cR}.
+\end{equation}
+If moreover every cylinder of length $r$ has $\nu$-probability at most $2^{-r}e^{\epsilon r}$ for a sufficiently small absolute $\epsilon>0$, then
+\begin{equation}\label{eq:twosided}
+I_d(X)+b(d)=(1-d)\bigl[\sh(\nu)+\nu g_R\bigr]+O(e^{-cR}).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $X_1^n$ have any law. By \cref{lem:identity,lem:localise} and \cref{lem:gR}(b),
+\[
+I(X_1^n;Y)\le H(Y)+\E S_{g_R}(Y)+C_2b(d)\E\bad_R(Y)-nb(d)+CR+Cne^{-cR},
+\]
+with $C_2=6/(1-\eta)$. For $d$ small, $C_2b(d)\le\beta$. Condition on the output length $m$: the length costs at most $\ln(n+1)$ in entropy, and by the Gibbs inequality and \cref{lem:penalty},
+\[
+H(Y\mid|Y|=m)+\E[S_{g_R}(Y)+\beta\bad_R(Y)\mid|Y|=m]\le\ln\sum_{|y|=m}e^{S_{g_R}(y)}+Cme^{-cR}.
+\]
+For fixed $R$ and $d$ the logarithm is $mP(g_R)+o(n)$ uniformly in $0\le m\le n$, by the definition of the limit. As $\E|Y|=(1-d)n$, dividing by $n$ and letting $n\to\infty$ (before varying $R$ or $d$) gives \eqref{eq:upper}; the maximum over input laws enters through Dobrushin's formula.
+
+For \eqref{eq:halfdef} apply the same bound to half of $H(Y)+\E S_{g_R}(Y)$, with penalty $2C_2b(d)\le\beta$, and leave the other half as it is. The output $Y$ is a prefix of random length $\mathrm{Bin}(n,1-d)$ of the infinite thinned sequence; coupling it with the deterministic prefix of length $\lfloor(1-d)n\rfloor$ costs at most $\ln(n+1)+\ln2\cdot\E|\,|Y|-(1-d)n|=O(\sqrt n)$ in entropy, and the same holds for bounded local sums, so $n^{-1}(H(Y)+\E S_{g_R}(Y))\to(1-d)(\sh(\nu)+\nu g_R)$. This coupling is the one used in \cite[Section 2]{AIT3}. Averaging the two halves gives $(1-d)[P-\frac12(P-\sh(\nu)-\nu g_R)]$.
+
+Under the cylinder bound, \eqref{eq:Bcount} gives $\E\bad_R(Y)\le\sum_{\text{starts}}\sum_r r\,2^{-r}e^{\epsilon r}|\cB_r|\le Cne^{-cR}$, by summing the lengths of all exceptional subwords of the first $n$ bits of the infinite thinned sequence. Then \cref{lem:localise} and \cref{lem:gR}(b) hold as two-sided estimates with error $O(R+ne^{-cR})$, and \eqref{eq:twosided} follows from \cref{lem:identity}.
+\end{proof}
+
+\subsection{Realising the maximiser}
+
+Let $k=2R$, let $\mu_{g_R}$ be the equilibrium state of $g_R$ (a stationary Markov chain on $k$-bit states), $M_b$ its transition matrix restricted to appending the bit $b$, $M=M_0+M_1$ and $\pi$ its stationary row. Define
+\[
+N_b=\bigl((1-d)\Id+dM\bigr)^{-1}M_b=(1-\xi)(\Id-\xi M)^{-1}M_b,\qquad N=N_0+N_1.
+\]
+Then $N\one=\one$ and $\pi N=\pi$, because $((1-d)\Id+dM)\one=\one$ and $\pi((1-d)\Id+dM)=\pi$. Hence the numbers $\pi N_{w_1}\cdots N_{w_j}\one$ are consistent, shift-invariant cylinder weights: $\sum_b\pi N_bN_w\one=\pi N_w\one$ and $\sum_b\pi N_wN_b\one=\pi N_w\one$. The matrices $N_b$ may have negative entries; \cref{sec:consistency} gives a small example in which they do. The next lemma shows that all cylinder weights are nevertheless positive. Matrix norms are maximum absolute row sums.
+
+\begin{lemma}[Block reset]\label{lem:blockreset}
+Let $\epsilon=CR^3d$ with $C$ as below and suppose $k(\epsilon+d)\le c_1$ for a small absolute $c_1$. For every signed row vector $v$ with $v\one=1$ and $\|v\|_1\le2$, and every word $w$ of length $j\le k$, $vN_w\one>0$. If $j=k$, the normalised row $vN_w/(vN_w\one)$ again has mass one and $\ell^1$ norm at most two, and $2^kvN_w$ lies within $C'k(\epsilon+d)$ in $\ell^1$ of the unit mass at the state $w$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:transition} and \cref{lem:gR}(c), $\|2M_b\|\le e^{(2k+2)\|g_R\|_\infty}\le e^\epsilon$ and every row sum of $2M_b$ is at least $e^{-\epsilon}$. Next $N_b-M_b=((1-d)\Id+dM)^{-1}\,d(\Id-M)M_b$, and $\|((1-d)\Id+dM)^{-1}\|\le(1-2d)^{-1}$ by the Neumann series, so $\|2(N_b-M_b)\|\le Cd$. Telescoping over the letters of $w$,
+\[
+\|2^j(N_w-M_w)\|\le\sum_{q=1}^j\|2^{q-1}M_{w_1\cdots w_{q-1}}\|\,\|2(N_{w_q}-M_{w_q})\|\,\|2^{j-q}N_{w_{q+1}\cdots w_j}\|\le Cjd\,e^{Cj(\epsilon+d)}.
+\]
+Every row sum of $2^jM_w$ lies in $[e^{-j\epsilon},e^{j\epsilon}]$, so for $v$ as stated $2^jvM_w\one=1+O(j\epsilon)$ and $2^jvN_w\one=1+O(k(\epsilon+d))>0$. When $j=k$ the matrix $2^kM_w$ has a single nonzero column, that of the state $w$, since $k$ appended bits determine the state; its entries lie within $O(k\epsilon)$ of one. Hence $2^kvN_w$ is within $O(k(\epsilon+d))$ in $\ell^1$ of the unit mass at $w$, and so is its normalisation, whose norm is therefore at most two.
+\end{proof}
+
+Since $d\le c_0R^{-6}$, $k(\epsilon+d)\le CR^4d\le Cc_0R^{-2}$, so the hypothesis holds for large $R$. Starting from $\pi$ (mass one, norm one), apply \cref{lem:blockreset} to successive blocks of $k$ letters of any word and finish with a shorter block: every cylinder weight $\pi N_w\one$ is a product of positive normalisers and a positive final factor. Hence the weights define a stationary input process $X^*$, the \emph{inverse source}.
+
+\begin{lemma}[Thinning the inverse source]\label{lem:thinback}
+The thinned sequence of $X^*$ has law exactly $\mu_{g_R}$.
+\end{lemma}
+
+\begin{proof}
+Before each survivor, including the first, a geometric number of deleted symbols with arbitrary values occurs. For each fixed tuple of gap lengths, first sum over the finitely many deleted symbols; then sum over the gap lengths. The output cylinder weights are $\pi\prod_q\bigl[(1-d)(\Id-dN)^{-1}N_{y_q}\bigr]\one$, where the matrix series converges absolutely because $d\|N\|<1$. Now $\Id-dN=(1-d)((1-d)\Id+dM)^{-1}$, so $(1-d)(\Id-dN)^{-1}N_b=((1-d)\Id+dM)N_b=M_b$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pressure}]
+The upper bound is \eqref{eq:upper}. For the lower bound, $X^*$ is stationary, so $\Cap(d)\ge I_d(X^*)$. Its thinned law $\mu_{g_R}$ satisfies the cylinder bound of \cref{prop:upper} by \cref{lem:transition}, so \eqref{eq:twosided} applies, and $\sh(\mu_{g_R})+\mu_{g_R}g_R=P(g_R)$ because the deficit of an equilibrium state vanishes. Thus
+\begin{equation}\label{eq:pressure}
+\Cap(d)+b(d)=(1-d)P(g_R)+O(e^{-cR})\qquad(R\ge R_0,\ 0<d\le c_0R^{-6}).
+\end{equation}
+The function $g_R$ is explicit by \eqref{eq:gR}. No assumption about the capacity-achieving inputs was made.
+\end{proof}
+
+\begin{remark}
+A formal inverse of deletion need not give nonnegative probabilities, and an approximate inverse with a divergence comparison might replace it. The exact inverse is used here because the thinning identity of \cref{lem:thinback} is then an algebraic fact, and positivity is a single checkable estimate.
+\end{remark}
+
+\section{The renewal source and expansions to every order}\label{sec:renewal}
+
+\subsection{The output of the Kanoria--Montanari source}
+
+Let $\Psi_d(z)=\sum_{j\ge1}p_jz^j$ be the run generating function of $\Xd$, and let $\nu_d$ be the law of its infinite thinned sequence.
+
+\begin{lemma}[Output run law {\cite[Section 2]{AIT3}; parity rule \cite[Lemma 5]{KFD26}}]\label{lem:outputrun}
+$\nu_d$ is a stationary alternating renewal law whose run law $q_j$ has generating function
+\begin{equation}\label{eq:Q}
+Q_d(z)=\frac{\Psi_d(d+(1-d)z)-\Psi_d(d)}{1-\Psi_d(d)\,\Psi_d(d+(1-d)z)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Each input run independently leaves a possibly zero number of survivors, with generating function $\Psi_d(d+(1-d)z)$; it leaves none with probability $\Psi_d(d)$. Among input runs with at least one survivor, the gap in run index to the next such run is geometric on the positive integers with parameter $1-\Psi_d(d)$, independent of the surviving lengths, and an odd gap, of probability $1/(1+\Psi_d(d))$, changes the symbol. An output run is therefore the sum of a geometric number of independent positive shortened lengths, the number being the count of even gaps plus one, and successive output runs are independent. Summing the geometric series gives \eqref{eq:Q}. This describes the runs after the first complete change; stationarity gives the equilibrium version.
+\end{proof}
+
+\begin{lemma}[Renewal cylinders]\label{lem:renewalcyl}
+For each fixed $\delta>0$ and $d$ small enough, $q_j\le2^{-j}e^{\delta j}$ for all $j$, and $\nu_d$ satisfies the cylinder bound of \cref{prop:upper}. Its entropy rate is $\mathrm{Ent}(q)/\sum_jjq_j$, where $\mathrm{Ent}(q)=-\sum q_j\ln q_j$, and $q_j\ge p_j(1-d)^j/(1-\Psi_d(d)^2)$.
+\end{lemma}
+
+\begin{proof}
+$Q_0(z)=z/(2-z)$, and \eqref{eq:Q} is uniformly bounded on a circle of radius strictly between $2e^{-\delta}$ and $2$ for small $d$; Cauchy's bound handles large $j$ and continuity the rest. A word with at least two runs and a given first symbol has probability equal to the product of the two endpoint run tails and the internal run probabilities, divided by twice the mean run length; a constant word of length $r$ has probability $\sum_{j\ge r}(j-r+1)q_j$ divided by twice the mean. Both are at most $C_\delta(2^{-1}e^\delta)^r$ with $C_\delta\to1$. The lower bound on $q_j$ is the term of \eqref{eq:Q} in which one input run survives intact, and it shows that negative log masses grow at most linearly, which gives the entropy rate by the cylinder formulas.
+\end{proof}
+
+\subsection{A run potential for the renewal output}
+
+Set $w_j=\ln(2^jq_j)$, $w_0=0$, and define the \emph{output run potential} of range $R$ by
+\[
+v_R(y)=w_l-w_{l-1},\qquad l=\min(R,\text{length of the leading run of }y).
+\]
+Its sum over the starts of a complete run of length $j$ is $\ln(2^j\tilde q_j)$, where $\tilde q_j=q_j$ for $j\le R$ and $\tilde q_j=q_R(q_R/q_{R-1})^{j-R}$ beyond.
+
+\begin{lemma}\label{lem:vR}
+For complex $|d|\le2c_0R^{-6}$, $v_R$ is analytic in $d$ with $\|v_R\|_\infty\le CR^3|d|$. For real $d$ in this range, $0\le\Def_{\nu_d}(v_R)\le Ce^{-cR}$ and $P(v_R)=\ln2+O(e^{-cR})$.
+\end{lemma}
+
+\begin{proof}
+Since $|z_j|\le Cj^2$, on $|z|=2(1-1/R)$ the shifted argument $d+(1-d)z$ has modulus at most $2-1/R$, and $|Q_d(z)-Q_0(z)|\le CR^3|d|$: the shift of the argument costs $O(R^2|d|)$, the tilt of the coefficients $O(R^3|d|)$, and $\Psi_d(d)=O(|d|)$ multiplies a quantity of size $O(R)$. By Cauchy's formula $|2^jq_j-1|\le CR^3|d|$ for $j\le R$, which gives analytic logarithms and the bound on $v_R$. For a finite word, the sum of $v_R$ differs from the complete-run sum by at most $R\|v_R\|_\infty$, so the partition function of length $m$, divided by $2^m$, is at most $2e^{R\|v_R\|_\infty}\sum_{j\le m}(\sum_l\tilde q_l)^j$, summing over compositions into runs; since $\sum_l\tilde q_l=1+O(e^{-cR})$, $P(v_R)\le\ln2+Ce^{-cR}$. On the other hand
+\[
+\sh(\nu_d)+\nu_dv_R=\ln2+\frac{\sum_jq_j\ln(\tilde q_j/q_j)}{\sum_jjq_j}=\ln2+O(e^{-cR}),
+\]
+as only the exponential tails contribute and the logarithms there are $O(j)$. The deficit is the difference.
+\end{proof}
+
+\subsection{Analytic pressure}
+
+\begin{lemma}[Analytic pressure, uniformly in the range]\label{lem:analytic}
+There are absolute $c,C_j$ such that for complex potentials $u$ of range $k$ with $\|u\|_\infty<c/k$, $P(u)$ extends analytically, is bounded independently of $k$, and its $j$th derivatives in sup-norm-one directions are bounded by $C_jk^j$ on $\|u\|_\infty<c/(2k)$. The extension does not depend on the range used to represent $u$. For real $u$, $P'(u)F=\mu_uF$. Finally $P''(0)[F,G]=\cV(F,G)$ for local $F,G$.
+\end{lemma}
+
+\begin{proof}
+$\bA_0^k$ is the rank-one projection $\Pi$ whose rows are uniform, and $\|\bA_u^k-\Pi\|\le e^{k\|u\|_\infty}-1$. On the circle of radius $1/4$ about $1$ the resolvent of $\Pi$ is bounded, by its decomposition on the range of $\Pi$ and of $\Id-\Pi$; the geometric resolvent expansion therefore isolates exactly one simple eigenvalue of $\bA_u^k$ inside the circle, depending analytically on $u$ \cite{Kat95}. Set $P(u)=\ln2+k^{-1}\ln(\text{that eigenvalue})$. For real $u$ it is the $k$th power of the Perron root, by continuity of the spectral projection, so this agrees with the real pressure. A potential of range $k$ also has range $k'>k$; the two extensions agree for real $u$ and hence everywhere by the identity theorem. Cauchy estimates on the ball of radius $c/k$ give the derivative bounds. For real $u$, $P(u+tF)\ge\sh(\mu_u)+\mu_u(u+tF)=P(u)+t\mu_uF$ with equality at $t=0$, so $P'(u)F=\mu_uF$. For the last claim, the logarithmic moment generating function of local sums of $sF+tG$ under fair bits, started from a uniform state, divided by the number of terms, converges analytically near zero to $P(sF+tG)-\ln2$, since at zero the leading eigenvalue is simple and equal to one and the rest of the spectrum is zero. Differentiating twice and counting overlapping windows gives \eqref{eq:cV} (compare \cite{PP90,Rue04}).
+\end{proof}
+
+\subsection{The loss of the renewal source}
+
+\begin{proposition}\label[proposition]{prop:loss}
+For $R\ge R_0$ and $0<d\le c_0R^{-6}$,
+\begin{equation}\label{eq:loss}
+\Cap(d)-I_d(\Xd)=(1-d)\bigl[P(g_R)-P(v_R)-P'(v_R)(g_R-v_R)\bigr]+O(e^{-cR}).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By \cref{lem:renewalcyl}, \eqref{eq:twosided} applies to $\Xd$: $I_d(\Xd)+b(d)=(1-d)[\sh(\nu_d)+\nu_dg_R]+O(e^{-cR})$. Write $\sh(\nu_d)+\nu_dg_R=P(v_R)-\Def_{\nu_d}(v_R)+\nu_d(g_R-v_R)$. For a direction $F$ of range $2R$ with $\|F\|_\infty\le1$ and small real $t$, the variational inequality at $v_R\pm tF$ and the second-derivative bound of \cref{lem:analytic} give $|\nu_dF-P'(v_R)F|\le\Def_{\nu_d}(v_R)/t+CR^2t$. With $t=e^{-cR/2}$ this is exponentially small by \cref{lem:vR}. Subtract from \eqref{eq:pressure}.
+\end{proof}
+
+\subsection{From shrinking discs to fixed orders}
+
+The approximants in \eqref{eq:pressure} and \eqref{eq:loss} are analytic only on discs of radius $c_0R^{-6}$ that shrink as $R$ grows. The next lemma shows that this suffices for expansions to every fixed order. It does not give a common disc of analyticity, which is why convergence of the capacity series is not addressed.
+
+\begin{lemma}[Shrinking-disc interpolation]\label{lem:interp}
+Let $F$ be a real function on $(0,\delta_0]$. Suppose that for every $R\ge R_0$ there is $F_R$, analytic and bounded by $M$ on $|d|\le c_0R^{-6}$ and real on the reals, with $|F(d)-F_R(d)|\le Ce^{-cR}$ for $0<d\le c_0R^{-6}$. Then for each $i$ the Taylor coefficients $[d^i]F_R$ converge exponentially fast to a limit $\alpha_i$ as $R\to\infty$, and for each $j$, $F(d)=\sum_{i\le j}\alpha_id^i+O_j(d^{j+1})$.
+\end{lemma}
+
+\begin{proof}
+Let $G=F_{R+1}-F_R$, so $|G|\le2Ce^{-cR}$ on $(0,c_0(R+1)^{-6}]$ and, by continuity, at $0$. Fix $i$, put $\varsigma=e^{-cR/(2i+2)}$ and note $i\varsigma\le c_0(R+1)^{-6}$ for large $R$. The forward difference $\Delta_\varsigma^iG(0)/(i!\varsigma^i)$ is at most $2^i\cdot2Ce^{-cR}/(i!\varsigma^i)=O_i(e^{-cR(i+2)/(2i+2)})$. Since $G$ is real, it equals $G^{(i)}(\theta)/i!$ for some $\theta\in(0,i\varsigma)$, which differs from $[d^i]G$ by at most $i\varsigma\sup|G^{(i+1)}|/i!=O_i(R^{6(i+1)}\varsigma)$ by Cauchy's estimate on the disc of radius $\frac12c_0(R+1)^{-6}$. Both bounds decay exponentially in $R$, so $[d^i]F_R$ is Cauchy with an exponential rate.
+
+Given small $d$, choose $R=\lceil A_j\ln(1/d)\rceil$ with $A_j$ so large that $Ce^{-cR}\le d^{j+2}$ and $|[d^i]F_R-\alpha_i|\le d^{j+2}$ for $i\le j+1$; then $d\le c_0R^{-6}$ for small $d$. Taylor's remainder of $F_R$ after degree $j+1$ on the disc of radius $c_0R^{-6}$ is $O(MR^{6(j+2)}d^{j+2})$. Hence $F(d)=\sum_{i\le j+1}\alpha_id^i+O(R^{6(j+2)}d^{j+2})$, and the term $\alpha_{j+1}d^{j+1}$ is absorbed.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:expansion}]
+Apply \cref{lem:interp} to $F=\Cap+b$ and $F_R=(1-d)P(g_R)$. By \cref{lem:gR}(c), $\|g_R\|_\infty\le CR^2|d|\le Cc_0R^{-4}$, which is below the radius $c/(2R)$ of \cref{lem:analytic} for the range $2R$; so $F_R$ is analytic and bounded on $|d|\le c_0R^{-6}$, and \eqref{eq:pressure} supplies the error bound.
+\end{proof}
+
+\subsection{\texorpdfstring{The coefficient of $d^4$}{The coefficient of d\textasciicircum 4}}
+
+At $d=0$ both $g_R$ and $v_R$ vanish. A single deletion inside a run of length $r$ has exactly $r$ embeddings, so $[d]\cL_d(x)=\sum_{\text{runs}}r\ln r$ and $[d]g_R=[d]f_R=\phi(l)-\phi(l-1)$, with $l$ the capped leading run length and $\phi(j)=j\ln j$. Differentiating \eqref{eq:Q} at $d=0$ (where deletion maps the fair coin to itself) gives $[d]w_j=z_j$, so $[d]v_R=\phi(l)-\phi(l-1)-a$. Therefore $[d](g_R-v_R)=a$ is a constant. Put
+\[
+W_R=[d^2](g_R-v_R).
+\]
+
+\begin{proof}[Proof of the first part of \cref{thm:main}]
+Apply \cref{lem:interp} to $F=\Cap-I_d(\Xd)$ and $F_R$ the bracket in \eqref{eq:loss} times $(1-d)$; \cref{lem:vR} gives the analyticity. Pressure satisfies $P(u+\text{const})=P(u)+\text{const}$, so the bracket does not change if $ad$ is subtracted from $g_R$, and then $g_R-ad-v_R=d^2W_R+O_R(d^3)$. Hence
+\[
+F_R(d)=\tfrac12d^4P''(0)[W_R,W_R]+O_R(d^5)=\tfrac12\cV(W_R,W_R)\,d^4+O_R(d^5),
+\]
+and the coefficients of $d^0,\dots,d^3$ vanish. \Cref{lem:interp} with $j=4$ gives
+\begin{equation}\label{eq:Kdef}
+\Cap(d)-I_d(\Xd)=Kd^4+O(d^5),\qquad K=\tfrac12\lim_{R\to\infty}\cV(W_R,W_R)\ge0.
+\end{equation}
+Positivity of $K$ is proved in \cref{sec:witness}, and the explicit formula $K=\frac14\E\inc(s,G)^2$ in \cref{sec:price}.
+\end{proof}
+
+\section{Why the order of runs matters}\label{sec:witness}
+
+This section proves \cref{thm:witness}, deduces $K>0$, and shows that no independent-run source is optimal at order $d^4$.
+
+\subsection{The local response of an almost optimal input}
+
+\begin{lemma}\label{lem:response}
+Let $d_n\downarrow0$ and let $X_n$ be stationary inputs with $\Cap(d_n)-I_{d_n}(X_n)=o(d_n^4)$, with thinned laws $\nu_n$. Take $R=\lceil A\ln(1/d)\rceil$ with $A$ large. For every fixed cylinder function $F$, writing $d=d_n$,
+\begin{align}
+\nu_nF-\nu_dF&=d^2\cV(W_R,F)+o(d^2),\label{eq:response}\\
+\E_{X_n}F-\E_{\Xd}F&=d^2\cV(W_R,F)+o(d^2).\label{eq:responsein}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:halfdef} and \eqref{eq:pressure}, $\Def_{\nu_n}(g_R)=o(d^4)$; by \cref{lem:vR}, $\Def_{\nu_d}(v_R)=o(d^4)$. For $|t|\le d^2$ the second derivative of pressure in direction $F$ at $g_R+tF$ and at $v_R+tF$ is bounded independently of $R$: at zero it is $\cV(F,F)$, and the change is $O_F(R^3(R^3d+d^2))$ by the third-derivative bound. The variational inequality at $g_R\pm\varepsilon d^2F$ gives $|\nu_nF-P'(g_R)F|\le\Def_{\nu_n}(g_R)/(\varepsilon d^2)+C_F\varepsilon d^2$, and similarly at $v_R$. Letting $d\downarrow0$ and then $\varepsilon\downarrow0$ gives $\nu_nF-\nu_dF=P'(g_R)F-P'(v_R)F+o(d^2)$.
+
+The difference $\Delta=g_R-ad-v_R$ is analytic on $|d|\le c_0R^{-6}$ with sup at most $CR^3c_0R^{-6}$ there, so by Cauchy's estimate $\|\Delta\|_\infty\le CR^9d^2$ and $\|\Delta-d^2W_R\|_\infty\le CR^{15}d^3$. Constants do not change $P'$, so $P'(g_R)F-P'(v_R)F=P''(v_R)[\Delta,F]+O_F(R^3\|\Delta\|_\infty^2)$, and $P''(v_R)[\Delta,F]=P''(0)[\Delta,F]+O_F(R^3\cdot R^3d\cdot\|\Delta\|_\infty)$. With $R\sim A\ln(1/d)$ every error is $o(d^2)$, which proves \eqref{eq:response}.
+
+For the input side, $\E_XF=\nu(T_\xi F)$ for every stationary $X$ with thinned law $\nu$: the thinned law acts on cylinders as $X$ averaged against $T_d$ (the waiting time to the first survivor drops out by stationarity), and $T_dT_\xi=\Id$ by \cref{lem:inverse}. Expand $T_\xi F=F+dF_1+d^2F_2+O_F(d^3)$ in sup norm, with $F_1,F_2$ fixed cylinder functions. By \eqref{eq:response}, $(\nu_n-\nu_d)F_i=O(d^2)$, so $(X_n-\Xd)F=(\nu_n-\nu_d)F+O(d^3)$.
+\end{proof}
+
+\subsection{The second-order potential near a word}
+
+Let $F=\one_U-\one_V$, the indicator difference of the words at sites $1,\dots,36$. Conditioning in \eqref{eq:cV} gives, for every local $W$,
+\begin{equation}\label{eq:condcov}
+\cV(W,F)=2^{-36}\,\E_0\sum_{i\in\mathbb Z}\bigl[W\circ\theta^i(\cdots U\cdots)-W\circ\theta^i(\cdots V\cdots)\bigr],
+\end{equation}
+where the same independent fair bits fill the sites outside $[1,36]$ on both sides.
+
+\emph{The run potential contributes nothing.} The interiors $101101$ and $101011$ are separated from the flanks by changes of symbol (each flank begins and ends with $00$). The runs that differ are the five interior runs, of lengths $1,1,2,1,1$ and $1,1,1,1,2$, with the same symbols in both words. Every sum of a capped run potential over starts telescopes to a sum over complete runs, so the bracket in \eqref{eq:condcov} sums to zero for $W=[d^2]v_R$.
+
+\emph{The alignment potential.} Write $A_j(x)=[d^j]\cL_d(x)$ and $a_j(x)=A_j(x)-A_j(x_2^{|x|})$. In \eqref{eq:gR} the selection with no skip has weight $(1-d)^{-1}(1-\xi)^{R-1}=(1-d)^{-R}$, a selection with one skipped site has weight $-d+O(d^2)$, and $f_R=O(d)$. Hence, on a window starting at the first bit,
+\begin{equation}\label{eq:d2g}
+[d^2]g_R(x)=a_2(x_1^R)+a_1(x_1^R)+\sum_{j=2}^R\bigl[a_1(x_1^R)-a_1(x_1^{R+1}\setminus j)\bigr],
+\end{equation}
+where $\setminus j$ removes position $j$.
+
+\begin{lemma}[Anchor localisation {\cite[Section 2]{AIT7}}]\label{lem:anchor}
+Let a complete copy of $\omega=(00100)^3$ lie at window sites $2,\dots,R$. Then the value of \eqref{eq:d2g} is unchanged if the window is truncated at the end of that copy.
+\end{lemma}
+
+\begin{proof}
+The flank contains three \emph{centres}, the middle bits of the copies of $00100$. With at most two deletions at least one centre survives, and it is fixed: any embedding moves the image of a rank by at most two sites, and the four sites within distance two of a centre carry zeros. By \cref{lem:fixed} every log ratio with at most two deletions agrees with its truncation at the end of the flank. The coefficients $a_1,a_2$ involve only masks with at most two deletions, and the weights of the masks outside the truncation sum to one to the relevant order, so $a_1,a_2$ agree with their truncations. The single-skip terms also localise: $a_1(w)=\phi(l)-\phi(l-1)$ depends only on the leading run length $l$ of $w$, and after one removal a complete flank still contains both symbols, so the leading run ends within it.
+\end{proof}
+
+For $R\ge36$, a start strictly before the word that can see a changed bit has the entire left flank in its window before the change, so its bracket in \eqref{eq:condcov} vanishes by \cref{lem:anchor}. Starts within the word up to the changed interior truncate at the end of the word by the right flank, and starts after the interior see identical suffixes. Hence in \eqref{eq:condcov} one may sum \eqref{eq:d2g} over the finite suffixes of each word, replacing the window by the whole suffix and the removals by all removals after the start. For a word $x$ of length $m$ this finite sum telescopes to
+\begin{equation}\label{eq:J}
+J(x)=A_2(x)+mA_1(x)-\sum_{j=1}^mA_1(x\setminus j).
+\end{equation}
+Indeed, for a fixed removed position $j$ the sum over starts $i<j$ of the bracket in \eqref{eq:d2g} is $A_1(x)-A_1(x\setminus j)-a_1(x_j^m)$.
+
+Let $c_i(x,w)$ be the number of masks of size $i$ that turn $x$ into $w$, and $S_i(x)=\sum_wc_i(x,w)\ln c_i(x,w)$. Since $N(x,D)=c_{|D|}(x,\text{trace})$, $\cL_d(x)=\sum_id^i(1-d)^{m-i}S_i(x)$, so $A_1=S_1$, $A_2=S_2-(m-1)S_1$ and
+\[
+J(x)=S_2(x)+S_1(x)-\sum_{j=1}^mS_1(x\setminus j).
+\]
+
+\begin{proposition}\label[proposition]{prop:Delta}
+\[J(U)-J(V)=\Delta:=4\ln2+10\ln5-6\ln3-7\ln7=\ln\frac{156250000}{600362847}<0.\] Consequently $\cV(W_R,\one_U-\one_V)=2^{-36}\Delta$ for every $R\ge36$.
+\end{proposition}
+
+\begin{proof}
+$S_1(U)=S_1(V)$ since the run multisets agree. \Cref{tab:witness} lists, for each multiplicity, the number of distinct traces of $U$ and $V$ with that multiplicity, for two deletions and for a deletion after a first removal (summed over the 36 removals). Weighting column $r$ by $r\ln r$ and subtracting gives $\Delta$; the prime factorisation $156250000=2^4\cdot5^{10}$, $600362847=3^6\cdot7^7$ confirms the closed form. The second statement follows from \eqref{eq:condcov}, the vanishing of the run part, and the localisation above.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Multiplicity $r$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 16\\
+\midrule
+Two deletions, $U$ & 48 & 42 & 0 & 42 & 2 & 8 & 0 & 22 & 6\\
+Two deletions, $V$ & 47 & 44 & 0 & 42 & 0 & 8 & 1 & 22 & 6\\
+One deletion after a removal, $U$ & 356 & 162 & 20 & 120 & 0 & 4 & 0 & 2 & 0\\
+One deletion after a removal, $V$ & 354 & 166 & 18 & 120 & 0 & 4 & 0 & 2 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Numbers of distinct traces with each multiplicity. Rows 1--2 group the $\binom{36}2=630$ two-deletion masks of $U$ and $V$ by trace; rows 3--4 group, over the 36 single removals, the 35 further single deletions (1260 in all). The weighted sums $\sum_rr\cdot(\text{count})$ are $630,630,1260,1260$. The difference of $S_2$ minus the difference of $\sum_jS_1(\cdot\setminus j)$ is $\Delta$.}
+\label{tab:witness}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.38cm,y=0.5cm,font=\scriptsize]
+\def\drawword#1#2#3{%
+  \node[anchor=east,font=\small] at (-0.4,#2+0.45) {#3};
+  \foreach \b [count=\i] in {#1} {
+    \pgfmathsetmacro{\shade}{\b==1 ? 55 : 8}
+    \draw[fill=black!\shade] (\i-1,#2) rectangle (\i,#2+0.9);
+  }
+}
+\drawword{0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,1,0,1,1,0,1,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0}{1.6}{$U$}
+\drawword{0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,1,0,1,0,1,1,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0}{0}{$V$}
+\draw[thick,blue!60!black] (15,-0.25) rectangle (21,2.75);
+\draw[|-|,thick] (0,3.1) -- (15,3.1) node[midway,above] {flank $\omega$};
+\draw[|-|,thick] (21,3.1) -- (36,3.1) node[midway,above] {flank $\omega$};
+\node[above,blue!60!black] at (18,3.1) {interior};
+\foreach \c in {2,7,12,23,28,33} { \node[below] at (\c+0.5,-0.25) {$\uparrow$}; }
+\end{tikzpicture}
+\caption{The witness words of \cref{thm:witness}; dark cells are 1s and arrows mark the six anchor centres. The interiors have runs $1,0,11,0,1$ and $1,0,1,0,11$: the same runs in a different order. Every independent-run source gives $U$ and $V$ equal probability, but any input within $o(d^4)$ of capacity gives $V$ more probability than $U$ by about $1.35\cdot2^{-36}d^2$.}
+\label{fig:witness}
+\end{figure}
+
+\subsection{\texorpdfstring{Proofs of \cref{thm:witness} and of the rest of \cref{thm:main}}{Proofs of Theorems 4 and 3}}
+
+\begin{proof}[Proof of \cref{thm:witness}]
+In a stationary alternating renewal law the probabilities of $U$ and $V$ are equal: the endpoint partial runs have the same symbols and lengths, and the internal complete runs have the same multiset of lengths. This holds even if some lengths have probability zero. Insert \cref{prop:Delta} into \eqref{eq:responsein}, comparing $X_n$ with $\Xd$.
+\end{proof}
+
+\begin{proof}[Proof of $K>0$ and of $\Cap-\Crun=\Theta(d^4)$]
+$\cV$ is positive semidefinite, so by Cauchy--Schwarz and \cref{prop:Delta}, $(2^{-36}\Delta)^2\le\cV(W_R,W_R)\,\cV(F,F)$ for $R\ge36$. Here $\cV(F,F)=2^{-35}$ exactly: the lag-zero term is $\Pr(U)+\Pr(V)$, and for every nonzero lag the four overlap probabilities of $U$ and $V$ with their shifts cancel (checked by exact enumeration). Hence
+\[
+K\ge\tfrac12\cdot\frac{(2^{-36}\Delta)^2}{2^{-35}}=2^{-38}\Delta^2\approx6.6\times10^{-12}>0 .
+\]
+This argument does not use the formula for $K$ in \cref{sec:price}; that formula gives the much larger value $K\approx19.5$. For the second claim, $\Cap-\Crun\le\Cap-I_d(\Xd)=O(d^4)$. If $\liminf(\Cap-\Crun)/d^4=0$, choose $d_n\downarrow0$ along which the ratio tends to zero and independent-run sources $X_n$ within $o(d_n^4)$ of $\Crun(d_n)$. \Cref{thm:witness} along this sequence contradicts $\Pr(U)=\Pr(V)$ for each $X_n$.
+\end{proof}
+
+The same argument applies to sources whose independent run lengths have different laws for the two symbols, since $U$ and $V$ agree in their runs symbol by symbol; this is the class $\cM_0$ of \cref{sec:memory}.
+
+\partheading{Part II. The value of run history}
+
+\section{Fixed run memory leaves a fourth-order loss}\label{sec:memory}
+
+A transmitter might try to recover the loss by remembering earlier run lengths. This section proves \cref{thm:memory}.
+
+\subsection{The memory classes}
+
+Consider stationary sources whose runs alternate in symbol, whose run process (the sequence of run lengths, indexed by run number) is stationary with finite mean length, and which are taken in their equilibrium version in bit time (the current run is length-biased, with a uniform offset).
+\begin{itemize}[leftmargin=1.5em]
+\item $\cM_k$ ($k\ge0$): given the whole past, the law of the next run length depends only on the symbol it will carry and on the previous $k$ lengths, through a time-homogeneous kernel. $\cM_0$ contains the independent-run sources with possibly different laws for the two symbols, so $\Cap_{\cM_0}\ge\Crun$.
+\item $\cH_k$ ($k\ge1$): there is a hidden state with at most $k$ values at each run boundary; given the state and the next symbol, the next length and the next state have a time-homogeneous joint law that does not depend on earlier history, and is otherwise arbitrary.
+\end{itemize}
+For example, a source that ends each run with probability depending on the current age and on whether the previous run was a singleton lies in $\cM_1$; a source that emits a run of length $1+G$ or a singleton according to a two-state hidden chain lies in $\cH_2$. In both classes the parameters may depend on $d$.
+
+\subsection{Necessity: a rank obstruction}
+
+Write $\mathtt{alt}_\ell=(10)^\ell1$ and $w(\ell)=\omega\,\mathtt{alt}_\ell\,\omega$ for $\ell\ge1$, a word of length $2\ell+31$ whose middle part consists of $2\ell+1$ singleton runs. For a source $X$ let $\varpi_\ell=\Pr(X_1^{2\ell+31}=w(\ell))$.
+
+\begin{lemma}[Bounded Hankel rank]\label{lem:hankel}
+For a source in $\cH_k$, or in $\cM_k$, the Hankel matrix $(\varpi_{i+j+\ell_0})_{i,j\ge0}$ has rank at most $k$ for a suitable $\ell_0$ depending only on $k$ (rank one for $\cM_k$).
+\end{lemma}
+
+\begin{proof}
+For $\cH_k$, sum over the initial partial run and the rest of the left flank; this leaves a row vector of weights on the hidden state at the start of $\mathtt{alt}_\ell$. Each pair of singleton runs multiplies it by the same $k\times k$ matrix, the product of the two length-one transition matrices for the two symbols. The final singleton and the right flank, including the last partial run, give a fixed column vector. The length bias of the initial run cancels the uniform-offset normalisation, since exactly one offset gives the specified first partial length when the run is long enough. Thus $\varpi_\ell=\mathbf r\,S^\ell\,\mathbf c$ with a fixed $k\times k$ matrix $S$, and the Hankel rank is at most $k$. For $\cM_k$, once $\ell\ge\ell_0=\lceil k/2\rceil$ all previous $k$ lengths are one, so each further pair contributes the same scalar factor. Zero probabilities do not affect these representations.
+\end{proof}
+
+Write $J_\ell=J(w(\ell))$ with $J$ as in \eqref{eq:J}.
+
+\begin{lemma}\label{lem:affine}
+For $R\ge2\ell+31$, $2^{2\ell+31}\cV(W_R,\one_{w(\ell)})=J_\ell+\kappa_R+\kappa'_R\ell$, where $\kappa_R,\kappa'_R$ do not depend on $\ell$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:cV}, $2^{|w|}\cV(W_R,\one_w)$ is the sum, over the $2R-1+|w|$ starts whose window meets the word, of the conditional mean of $W_R$ given the word minus its fair mean. The value of $[d^2]g_R$ at a start depends on the next $R+1$ bits by \eqref{eq:d2g}. A start before the word that can see the interior has the whole left flank at window sites $\ge2$, so by \cref{lem:anchor} its conditional mean does not depend on $\ell$; nor does that of a start that cannot see the interior. A start in the word before the right flank has the complete right flank in its window and truncates at the end of the word, so these starts contribute the finite-suffix sums, whose total is $J_\ell$ minus the suffix sums of starts inside the right flank. Those, and the conditional means of starts inside or after the right flank, do not depend on $\ell$. The run potential contributes a sum over complete runs, which is affine in $\ell$ because only the number of singleton runs changes, and the subtracted fair means are counted $2R+30+2\ell$ times.
+\end{proof}
+
+\begin{lemma}\label{lem:Jell}
+$J_\ell=\phi(2\ell+4)-(2\ell-1)\phi(2)+64\ln2-30\ln3$. In particular the second differences $\Delta^2J_\ell$ equal $2/\ell+O(\ell^{-2})$.
+\end{lemma}
+
+\begin{proof}
+Apply the run decomposition \eqref{eq:factor} of \cref{sec:price}, which is a combinatorial identity proved there independently of this section. Singleton runs have $\Phi(1)=0$, and the only stretch that depends on $\ell$ lies between the last run $00$ of the left flank and the first run $00$ of the right flank, with $2\ell+1$ singletons; its term is $H(2,2\ell+1,2)=\phi(2\ell+4)-2\phi(3)-(2\ell-1)\phi(2)$. The second difference of $\phi(2\ell+4)$ is $4\phi''(2\ell+6)+O(\ell^{-2})=2/\ell+O(\ell^{-2})$. The constant collects the $\Phi$ terms of the flanks and the stretch terms outside the middle; exact computation confirms the closed form for $\ell\le20$ (\cref{sec:consistency}).
+\end{proof}
+
+\begin{proof}[Proof of the lower bounds in \cref{thm:memory}]
+Suppose that for some fixed $k$ there are $d_n\downarrow0$ and sources $X_n$ in $\cM_k$ (or $\cH_k$) with gap $o(d_n^4)$. Let $\varpi^\dagger_\ell$ be the word probabilities of $\Xd$ and put $y_\ell(d)=2^{2\ell+31}(\varpi_\ell-\varpi^\dagger_\ell)/d^2$. By \eqref{eq:responsein} and \cref{lem:affine}, $y_\ell(d_n)=J_\ell+\kappa_R+\kappa'_R\ell+o(1)$ for each fixed $\ell$, where $R=R(d_n)$. Second differences in $\ell$ remove the affine part, so $\Delta^2y_\ell(d_n)\to\Delta^2J_\ell$ for each $\ell$. By \cref{lem:hankel}, each $y_\ell(d_n)$ has the form $\mathbf r S^\ell\mathbf c$ on a common tail with $S$ of size at most $k+1$ (the renewal source contributes one more dimension, and the factor $2^{2\ell}$ only rescales $S$). Second differences keep this form, so their Hankel matrices have rank at most $k+1$; minors of size $k+2$ vanish for each $n$, hence also in the limit $(\Delta^2J_\ell)$. By Kronecker's theorem a sequence whose Hankel matrix has finite rank satisfies a linear recurrence with constant coefficients on a tail, so its generating function is rational. But by \cref{lem:Jell}, $\sum_\ell\Delta^2J_\ell\,x^\ell=2\ln\frac1{1-x}+O(1)$ as $x\uparrow1$, which no rational function does. Hence $\liminf(\Cap-\Cap_{\cM_k})/d^4>0$, and likewise for $\cH_k$. The upper bounds $O(d^4)$ follow from $\Xd\in\cM_0\cap\cH_1$.
+\end{proof}
+
+This argument needs no finite histogram computation. It also applies to any run-level source whose singleton-pair action has a $k$-dimensional linear representation, since only the factorisation $\varpi_\ell=\mathbf rS^\ell\mathbf c$ is used. For example, a periodic run code of period $p$ made stationary by a uniformly random phase lies in $\cH_{pk}$ once the phase is included in the hidden state, so it also loses order $d^4$ for bounded $p$ and $k$.
+
+\subsection{Sufficiency: large but fixed memory}
+
+Write $\|F\|_\cV=\sqrt{\cV(F,F)}$.
+
+\begin{lemma}\label{lem:WCauchy}
+$(W_R)$ is Cauchy in the seminorm $\|\cdot\|_\cV$, with $\|W_{R+1}-W_R\|_\cV\le Ce^{-cR}$.
+\end{lemma}
+
+\begin{proof}
+If a copy of $\omega$ occurs at window sites $2,\dots,R$, then \eqref{eq:d2g} does not change when $R$ increases by one (\cref{lem:anchor}), and the leading run ends inside the copy, so the run part does not change either. Hence $W_{R+1}-W_R$ vanishes outside an event of fair probability $e^{-cR}$ (no copy among $\lfloor R/15\rfloor-1$ disjoint candidate positions), and its sup norm is polynomial in $R$ by Cauchy's estimates. By \eqref{eq:cV}, $\|F\|_\cV^2\le(4R+1)\E_0F^2$ for $F$ of range $2R+2$.
+\end{proof}
+
+Fix $l$ and the cylinder function $F=W_l$, which does not depend on $d$. Let $u_R$ be the input run potential defined like $v_R$ with the input run law $p_j$ of $\Xd$ in place of $q_j$, and $\mu^\dagger$ the law of $\Xd$. As in \cref{lem:vR}, using $2^jp_j=1+dz_j$, $\|u_R\|_\infty=O(R^3d)$ and $\Def_{\mu^\dagger}(u_R)=O(e^{-cR})$. Let $\mu=\mu_{u_R+d^2F}$, with thinned law $\nu$, and take $R=\lceil A\ln(1/d)\rceil$.
+
+\begin{lemma}[Run memory of the perturbed law]\label{lem:runmemory}
+$\mu\in\cM_{2l}\cap\cH_{2^{2l}}$.
+\end{lemma}
+
+\begin{proof}
+Replace the leading increment $u_R$ by the same increment computed on the trailing run, and evaluate $F$ on the last $2l$ bits of the transfer state in forward order. Translating a window preserves stationary expectations and changes sums only by boundary terms that are bounded uniformly in the word length at fixed $R$, so the pressure and the equilibrium state are unchanged; uniqueness follows from differentiability of pressure in each local direction. In the forward transfer construction the weights now depend only on the current capped trailing run length and the last $2l$ bits. The right eigenvector is constant on states with the same such data, because iterating the transfer matrix on the all-ones vector preserves this property and the normalised iterates converge. At the start of a run the trailing length is one, and the last $2l$ bits are determined by the new symbol and at most $2l$ previous lengths. Hence the law of the whole new run depends only on these data, and the last $2l$ bits at the run start form a hidden state with at most $2^{2l}$ values (the symbol being available separately) that is updated by the new length and symbol. Transitions are bounded away from zero by \cref{lem:transition}, so run lengths have finite mean, and conditioning the stationary bit process on a run start gives the equilibrium run representation.
+\end{proof}
+
+Write $\mathcal D(\sigma\Vert\tau)$ for the relative entropy rate (limit of block divergences per bit).
+
+\begin{lemma}[Entropy cost]\label{lem:cost}
+$\mathcal D(\mu\Vert\mu^\dagger)=\Def_\mu(u_R)+O(e^{-cR})=\tfrac12d^4\cV(F,F)+o(d^4)$, $\mathcal D(\nu\Vert\nu_d)=\Def_\nu(v_R)+O(e^{-cR})$, and $(1-d)\mathcal D(\nu\Vert\nu_d)\le\mathcal D(\mu\Vert\mu^\dagger)$.
+\end{lemma}
+
+\begin{proof}
+For the first identities, both $\mu$ and $\nu$ have cylinder probabilities at most $2^{-r}e^{\epsilon r}$ at length $r$, for every fixed $\epsilon>0$ and small $d$: use \cref{lem:transition} for $\mu$, and for $\nu$ condition on the selected sites, using the same upper conditional probability given any partial past. In the log-probability under either reference renewal law, the endpoint terms have bounded expected cost by the exponential run tails; replacing the run log-weights by their capped versions changes the rate by $O(e^{-cR})$, since each run longer than $R$ costs at most a constant times its length and a constant string of length $j$ has probability exponentially small in $j$. Together with $P(u_R),P(v_R)=\ln2+O(e^{-cR})$ this identifies the divergence rates with the deficits. Then $\Def_\mu(u_R)=P(u_R)-P(u_R+d^2F)+d^2P'(u_R+d^2F)F$, and the derivative bounds of \cref{lem:analytic} give $\tfrac12d^4\cV(F,F)+o(d^4)$.
+
+For the inequality, fix $0<\varepsilon<1-d$ and $m=\lfloor(1-d-\varepsilon)n\rfloor$. Apply the deletion mask conditioned on at least $m$ survivors and keep the first $m$; this is a common stochastic kernel. Its success probability $p$ tends to one exponentially, and the induced reference probabilities are at most the stationary output probabilities divided by $p$. By data processing the divergence of the induced first law from the stationary output reference is at most the input block divergence plus $\ln(1/p)$. The induced first law differs from the stationary $m$-bit output by at most $1-p$ in total variation, which changes the divergence by $o(n)$, using entropy continuity on $2^m$ words and the linear bound on negative reference log-probabilities. Divide by $n$, let $n\to\infty$, then $\varepsilon\to0$.
+\end{proof}
+
+\begin{lemma}[Rate gained]\label{lem:gained}
+With $G_R=g_R-v_R-ad$, $(\nu-\nu_d)G_R=d^4\cV(F,W_R)+o(d^4)$.
+\end{lemma}
+
+\begin{proof}
+Apply $\mu-\mu^\dagger$ to $T_d^{[4R]}G_R$; truncating the thinning costs exponentially little, and $T_d^{[4R]}G_R=d^2W_R+O(d^3\,\mathrm{poly}(R))$ uniformly by the probability of any skip and the estimates in the proof of \cref{lem:response}. For $\mu^\dagger$ replace the expectation by $P'(u_R)$ of the same function with exponentially small error, as in \cref{prop:loss} with range $4R$. Subtract from $P'(u_R+d^2F)$ and use the derivative bounds at zero; $d^5$ times a fixed polynomial in $R$ is $o(d^4)$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bounds and of the criterion in \cref{thm:memory}]
+By \eqref{eq:twosided}, writing $\sh(\nu)+\nu g_R=P(v_R)-\Def_\nu(v_R)+\nu(g_R-v_R)$ and similarly for $\nu_d$, \cref{lem:cost,lem:gained} give
+\[
+I_d(\mu)-I_d(\Xd)\ge d^4\bigl[\cV(F,W_R)-\tfrac12\cV(F,F)\bigr]+o(d^4).
+\]
+With \eqref{eq:Kdef}, $\limsup_{d\downarrow0}(\Cap-I_d(\mu))/d^4\le\frac12\lim_{R}\|W_R-W_l\|_\cV^2$, which tends to zero as $l\to\infty$ by \cref{lem:WCauchy}. If $k(d)\to\infty$, then for each fixed $l$ the construction is eventually admissible in both classes by \cref{lem:runmemory}, so the loss is $o(d^4)$. If $k(d)\not\to\infty$, a subsequence has bounded memory and the lower bound applies.
+\end{proof}
+
+\section{The exact price of a fixed run history}\label{sec:price}
+
+This section proves \cref{thm:price} and the formula $K=\frac14\E\inc(s,G)^2$. The idea: under fair bits, project a second-order correction to the probability of ending a run onto the information the transmitter retains; half the mean square of what is lost is the loss coefficient.
+
+\subsection{A run decomposition of the second-order reward}
+
+Write $\phi(j)=j\ln j$, $\phi(0)=0$. In a word, call the runs of length at least two \emph{long}. Between consecutive long runs of lengths $L$ and $M$ lie $t\ge0$ singleton runs; call such a block a \emph{stretch} $(L,t,M)$. Place dummy long runs of length $0$ just outside both ends of the word, also when it has no long run.
+
+\begin{lemma}[Run decomposition]\label{lem:factor}
+For every finite word $x$, with $J$ as in \eqref{eq:J},
+\begin{equation}\label{eq:factor}
+\begin{aligned}
+J(x)&=\sum_{\rm runs}\Phi(r)+\sum_{\rm stretches}H(L,t,M),\qquad \Phi(r)=\phi\bigl(\tbinom r2\bigr)+\phi(r)-r\phi(r-1),\\
+H(L,t,M)&=\begin{cases}0,&t=0,1,\\ \phi(L+t+M-1)-\phi(L+1)-\phi(M+1)-(t-2)\phi(2),&t\ge2.\end{cases}
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First group the two-deletion masks by the runs they hit. Two hits on one run of length $r$ give $\binom r2$ masks with a common trace, and one hit on each of two runs of lengths $r_i,r_j$ give $r_ir_j$. The only groups that merge are hits on consecutive runs whose shared edge can be moved across a singleton: such a mask can be represented by deleting the two bits that straddle a change of symbol, and moving this adjacent pair one step across a singleton preserves the trace.
+
+To see that no other masks share a trace, take two masks with the same trace. If they share a deletion, cancel it; the two remaining positions lie in one run of the shortened word, so they were in a common run or on the two sides of the deleted singleton, which is the stated rule. With four distinct positions, label the positions of the first mask $A$ and of the second $B$. In the orders $ABAB$ and $ABBA$, comparing the one-step shifts of the two alignments shows that the first two positions lie in one run and so do the last two. In the order $AABB$, with positions $a<b<c<e$, comparing the alignments gives $x_a=\dots=x_{b-1}$, $x_{c+1}=\dots=x_e$ and $x_i=x_{i+2}$ for $b-1\le i\le c-1$; moving $a$ to $b-1$ and $e$ to $c+1$ reduces the comparison to two adjacent pairs in a constant or alternating segment. This covers all cases, including words that are constant throughout.
+
+Now compute $S_2(x)+S_1(x)-\sum_jS_1(x\setminus j)$. For a word of length $m$ the unmerged cross-run terms $\sum_{i<j}\phi(r_ir_j)$ equal $\sum_i(m-r_i)\phi(r_i)$, which cancels the contribution of undisturbed runs to $\sum_jS_1(x\setminus j)$. Each removed singleton with neighbours of lengths $a,b$ also incurs the merger cost $\phi(a+b)-\phi(a)-\phi(b)$, with absent neighbours of length zero. In a stretch with $t\ge1$ the edges that merge carry the weights $L$, then $t-1$ ones, then $M$ (ignoring zero weights); replacing their separate $\phi$ terms by $\phi$ of the sum and subtracting the singleton merger costs gives $0$ for $t=1$ and exactly $H(L,t,M)$ for $t\ge2$. The remaining one-run terms give $\Phi$.
+\end{proof}
+
+The alternating-segment part of this count is related to the analysis of two deletions in \cite[Lemma 4 and Theorem 4]{SSBY25}. \Cref{lem:factor} was checked by exhaustive computation on all $524{,}286$ words of lengths $1$ to $18$ and on $300$ random words of lengths $40$ to $80$ (\cref{sec:consistency}).
+
+\subsection{The fair-bit martingale}
+
+Let $\gamma(j)=[d^2]\ln(2^jq_j)$ for the output law \eqref{eq:Q} and $\sigma(j)=\Phi(j)-\gamma(j)$.
+
+\begin{lemma}[{\cite{AIT3,AIT7}}]\label{lem:gamma}
+\begin{equation}\label{eq:gamma}
+\gamma(j)=\tfrac{j+1}2z_{j+1}-jz_j+\tfrac{j-1}2z_1+\sum_{i=1}^{j-1}z_i-\tfrac12z_j^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For a fixed run generating function $\Psi$, the derivative of \eqref{eq:Q} with respect to $d$ at $d=0$ is $(1-z)\Psi'(z)+p_1(\Psi(z)^2-1)$, and the geometric law is unchanged for every $d$. Differentiate this first derivative in the direction $\sum_j2^{-j}z_jz^j$ and take the logarithmic correction $-\frac12z_j^2$.
+\end{proof}
+
+Under fair bits, runs have independent lengths distributed as $G$. Just before a run starts, let the \emph{state} $s=(L,t)$ consist of the length $L$ of the most recent long run and the number $t$ of singletons since. In equilibrium at run starts, $L$ and $t$ are independent with laws $1+G$ and $G-1$. After a fresh length $j$ the state becomes $s_j=(j,0)$ if $j\ge2$ and $(L,t+1)$ if $j=1$. With $T,M$ independent copies of $t$ and $L$, define
+\begin{equation}\label{eq:inc}
+\begin{aligned}
+\bar H(L,t)&=\E_{T,M}H(L,t+T,M),\qquad \bar H_0=\E_L\bar H(L,0),\qquad \lambda=\tfrac12\bigl(\E\sigma(G)+\tfrac12\bar H_0\bigr),\\
+\inc(s,j)&=\sigma(j)-\lambda j+\one_{\{j\ge2\}}H(L,t,j)+\bar H(s_j)-\bar H(s).
+\end{aligned}
+\end{equation}
+All terms grow at most polynomially. Since $\bar H(L,t)=\frac12\bar H(L,t+1)+\frac12\E_MH(L,t,M)$, one checks $\E_G\inc(s,G)=0$ for every $s$: $\inc$ is a centred increment for a complete run, which accounts for the expected future contribution of the unfinished stretch.
+
+At the decision whether to end the current run after its $\alpha$-th bit, let $\chi=+1$ for a change of symbol and $\chi=-1$ for a continuation, and define the \emph{hazard correction}
+\begin{equation}\label{eq:hazard}
+h(s,\alpha)=\tfrac12\bigl[\inc(s,\alpha)-\E_G\inc(s,\alpha+G)\bigr].
+\end{equation}
+Conditioning the geometric length on having reached $\alpha$, the successive changes of the conditional expectation of $\inc(s,G)$ as the run is revealed are exactly $\chi h(s,\alpha)$, and they sum to $\inc$ on a complete run. At a uniformly placed decision in the stationary fair process the current age $\alpha$ has law $G$ and is independent of the preceding complete lengths, and the change signs are independent fair signs, independent of the entire earlier history.
+
+\begin{lemma}[Covariances in the limit]\label{lem:limitcov}
+For every bounded function $f$ of a finite past such that $F=\chi f$ is a cylinder function,
+\begin{equation}\label{eq:limitcov}
+\lim_R\cV(W_R,W_R)=\E h(s,\alpha)^2,\qquad\lim_R\cV(W_R,F)=\E[h(s,\alpha)f],
+\end{equation}
+with expectations under fair bits.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: a limit potential.} By the proof of \cref{lem:WCauchy}, $W_R$ stabilises once a complete copy of $\omega$ occurs after the window start, so $W_R\to W_\infty$ almost surely, with $\|W_{R+1}-W_R\|_{L^2}\le Ce^{-cR}$ by the polynomial sup bounds and the geometric tail of the distance to such a copy. For sums of $n$ translates of a function $E$ of range $2R+2$, the centred $L^2$ norm divided by $\sqrt n$ is at most $C\sqrt R\,\|E\|_{L^2}$, by independence of disjoint windows. Hence $W_R$ may be replaced by $W_\infty$ in the limiting covariances, with an error that tends to zero uniformly in $n$.
+
+\emph{Step 2: the sum of $W_\infty$ over a word.} Sum $W_\infty$ over the $n$ starts of a fair word $x_1^n$. At each start use \eqref{eq:d2g} with removals up to the end of the finite suffix, as in \eqref{eq:J}, and the uncapped run increment on that suffix. The two agree whenever a copy of $\omega$ lies after the start within the suffix. The finite quantities are polynomially bounded in the suffix length and the infinite ones have bounded fourth moments, so the $L^2$ errors are summable over suffix lengths, and the sum equals $J(x_1^n)-\sum_{\rm runs}\gamma(r)$ up to an error bounded in $L^2$ uniformly in $n$.
+
+\emph{Step 3: boundary control.} By \eqref{eq:factor}, \eqref{eq:gamma} and \eqref{eq:inc}, subtracting $\lambda n$ leaves the sum of $\chi h$ over the $n$ decisions, again up to an error bounded in $L^2$ uniformly in $n$. On complete runs the $\bar H$ differences telescope and each stretch is counted at its terminating long run; only the two cut runs, stretches meeting the ends, endpoint $\bar H$ terms and partial-run increments differ. All are bounded by a fixed polynomial in the distances to the neighbouring complete long runs on each side of the two cuts and in their lengths, which have uniform exponential tails under fair bits (wait for disjoint copies of $1001$, then bound the enclosing run lengths by geometric tails). This also covers words without a complete long run.
+
+Finally the partial sums of $\chi h$ and of $\chi f$ have orthogonal increments at distinct sites, by conditioning on the past. Dividing their centred covariances by $n$ proves \eqref{eq:limitcov}.
+\end{proof}
+
+\subsection{Projection onto the retained history}
+
+Let $\mathbf r_k$ be the vector of the previous $k$ complete run lengths (empty for $k=0$) and $h_k=\E[h(s,\alpha)\mid\alpha,\mathbf r_k]$.
+
+\begin{proposition}\label[proposition]{prop:Kk}
+\begin{equation}\label{eq:Kk}
+K=\tfrac12\E h^2=\tfrac14\E\,\inc(s,G)^2,\qquad
+K_k=\tfrac12\E(h-h_k)^2=\tfrac14\E\Var\bigl(\inc(s,G)\mid\mathbf r_k,G\bigr),
+\end{equation}
+and $\Cap-\Cap_{\cM_k}=K_kd^4+o(d^4)$ for each fixed $k$.
+\end{proposition}
+
+\begin{proof}[Proof of the identities]
+The run versions follow from the orthogonality of the increments $\chi h$: the probability of reaching age $\alpha$ is $2^{1-\alpha}$, twice its stationary probability, the construction is linear in $\inc$, and averaging over the missing history commutes with it because the fresh length is independent. The formula for $K$ follows from \eqref{eq:Kdef} and \eqref{eq:limitcov}.
+\end{proof}
+
+\emph{A sharp deficit bound.} In the proof of \eqref{eq:halfdef}, allocate the fraction $C_2b(d)/\beta$ of $H(Y)+\E S_{g_R}(Y)$ to the penalised bound instead of one half. This gives, for every stationary $X$ with thinned law $\nu$,
+\begin{equation}\label{eq:sharpdef}
+\Cap-I_d(X)\ge(1-d)(1-O(b(d)))\Def_\nu(g_R)-O(e^{-cR}).
+\end{equation}
+
+\begin{proof}[Proof of the lower bound $\Cap-\Cap_{\cM_k}\ge K_kd^4-o(d^4)$]
+Consider sources $X\in\cM_k$ with gap $O(d^4)$ (enough, by \cref{thm:main}) and $R=\lceil A_0\ln(1/d)\rceil$ with $A_0$ large. The argument of \cref{lem:response} with test size $d^2$ gives differences $O_F(d^2)$ from the renewal reference on each fixed cylinder, for outputs and inputs, and the two agree to $o(d^2)$ by the expansion of $T_\xi$.
+
+Take $f$ depending on a fixed finite past of change signs, supported on finitely many values of $(\alpha,\mathbf r_k)$, with zero conditional mean given $(\alpha,\mathbf r_k)$ under fair bits. Under fair bits the current symbol is independent of the past signs. On each state, including its symbol, the conditional mean of $\chi$ under the input differs from its renewal counterpart by $O(d^2)$, since the events involved are cylinders with positive limiting denominators; both means are $O(d)$, and by the $\cM_k$ property they are the same for every more detailed past in that state. The conditional means of $f$ are likewise $O(d)$ and differ by $O(d^2)$. Summing over the finitely many states gives $(\nu-\nu_d)(\chi f)=o(d^2)$.
+
+Use $g_R+d^2\chi f$ in the variational inequality for $\nu$. By \eqref{eq:limitcov}, the pressure-derivative comparison of \cref{lem:response} and the bounded third-order remainder, \eqref{eq:sharpdef} gives
+\[
+\liminf_{d\downarrow0}\frac{\Cap-I_d(X)}{d^4}\ge-\E[hf]-\tfrac12\E f^2.
+\]
+Such $f$ approximate $h_k-h$ in $L^2$: take conditional expectations on increasing finite pasts of the signs, restrict to finitely many values of $(\alpha,\mathbf r_k)$ and subtract the conditional mean on each retained state; these are cylinder events and conditional averaging contracts $L^2$. The bound becomes $K-\E[h(h-h_k)]+\frac12\E(h-h_k)^2=\frac12\E(h-h_k)^2=K_k$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound]
+Take $f$ finitely supported on $(\alpha,\mathbf r_k)$, with no centring constraint, and $F=\chi f$ in the construction of \cref{lem:runmemory,lem:cost,lem:gained}. The constructed law lies in $\cM_k$: in the trailing transfer representation one can keep the current symbol, the current age and the last $k$ lengths, capped above every value in the support of $f$ and above $R$. These data update deterministically at each bit and determine every weight, so two pasts with equal capped data receive equal weights for every common continuation, the right eigenvector takes equal values on them, and the bit transition laws coincide; the age resets at the first bit of each run. For $k=0$, symmetry under complementing all bits makes successive lengths identically distributed and independent, so the construction also lies in the class defining $\Crun$. By \eqref{eq:limitcov} the scaled loss is at most $K-\E[hf]+\frac12\E f^2$; approximating $h_k$ in $L^2$ by such $f$ gives $K_k$.
+\end{proof}
+
+\subsection{The memory tail}
+
+If one of the previous $k$ lengths is long, the state $s$ is known from $\mathbf r_k$. Otherwise, with probability $2^{-k}$, all previous $k$ runs are singletons and only $t\ge k$ is known; given this, $t=k+T$ with $T,L$ independent as in \eqref{eq:inc}. Hence
+\begin{equation}\label{eq:tail}
+K_k=\tfrac14\,2^{-k}\,\E_j\Var_{L,T}\,\inc\bigl((L,k+T),j\bigr),\qquad j\sim G.
+\end{equation}
+For $k\ge2$ the history-dependent part is a function of $x=k+L+T$ only. Let $Z$ be a copy of $T$ independent of $M$, and put
+\[
+\mathcal C(x)=\E_{Z,M}\phi(x+Z+M-1)-\E_M\phi(M+1)-\phi(2),
+\]
+so that $\bar H(L,t)=\mathcal C(L+t)-\phi(L+1)-(t-2)\phi(2)$ for $t\ge2$. Dropping terms depending only on $j$, the functions whose variance appears in \eqref{eq:tail} are
+\[
+\rho_1(x)=\mathcal C(x+1)-\mathcal C(x)-\phi(2),\qquad \rho_j(x)=\phi(x+j-1)-\phi(j+1)-\mathcal C(x)\quad(j\ge2).
+\]
+
+\begin{proof}[Proof of the remaining statements of \cref{thm:price}]
+Since $\phi''(x)=1/x$ and $\E(Z+M)=4$, integrating $1/y$ gives $\lim_{x\to\infty}x\rho_j'(x)=1$ for $j=1$ and $j-4$ for $j\ge2$, with $|x\rho_j'(x)|\le j+4$. Hence $k(\rho_j(k+L+T)-\rho_j(k))$ converges in $L^2$ to the limiting slope times $L+T$, dominated by $(j+4)(L+T)$. As $\Var(L+T)=4$ and the mean squared slope under $j\sim G$ is $\frac12\cdot1+\sum_{j\ge2}2^{-j}(j-4)^2=2$, \eqref{eq:tail} gives $K_k\sim\frac14\cdot2^{-k}\cdot4\cdot2/k^2=2\cdot2^{-k}/k^2$. Positivity for $k\ge2$ follows because $\rho_1$ is strictly increasing, so the variance is positive; monotonicity in $k$ then gives $K_k>0$ for all $k$ and $K_k\le K_0$.
+
+Finally $K-K_0=\frac14\E_G(\E_s\inc(s,G))^2>0$: by \eqref{eq:gamma} the leading growth of $\sigma(j)$ is $\frac12j^2\ln^2j$, while the other terms of the state average of \eqref{eq:inc} are $O(j^2\ln(j+1))$ by \eqref{eq:factor} and the exponential tails. The same computation shows that reoptimising the independent run law at second order strictly improves on $\Xd$, the conclusion claimed in \cite{AIT7}; a smaller order of loss requires dependence.
+\end{proof}
+
+\begin{remark}
+The convergence $k^22^kK_k\to2$ is slow: the computed values are $0.478$, $0.849$, $1.235$, $1.544$, $1.748$ and $1.867$ at $k=8,16,32,64,128,256$ (\cref{fig:Kk}). For $8\le k\le256$ the asymptotic form therefore overstates $K_k$ by a factor between about $4.2$ (at $k=8$) and $1.07$ (at $k=256$); at $k=16$ and $k=32$ the factors are $2.4$ and $1.6$.
+\end{remark}
+
+\section{A uniform memory bound and an explicit run-ending rule}\label{sec:uniform}
+
+\Cref{thm:price} lets $d\to0$ with $k$ fixed. This section controls the errors when the memory $k$ varies with $d$, proving \cref{thm:uniform}. It also gives a source defined directly by its bit-level transition probabilities, with no transfer matrix needed to generate it. This is the most intricate argument in the paper, and the one with the least independent checking (\cref{tab:claims}).
+
+\subsection{The rule}
+
+Write $\bar k=\min(k,R)$ with $R=\lceil A_0\ln(1/d)\rceil$ for a sufficiently large absolute $A_0$. The rule decides, after the $\alpha$th bit of the current run, whether the next bit changes the symbol.
+
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\small
+\textbf{Run-ending rule with memory $\bar k$.}
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+\item Start from the renewal end probability $p_{\min(\alpha,R)}\big/\sum_{j\ge\min(\alpha,R)}p_j$ of $\Xd$.
+\item If $\alpha\le R$, determine the history state from the previous $\bar k$ run lengths: if one of them is long, the most recent long run gives $L$ and the singletons since give $t$; if all $\bar k$ are singletons (including the case $\bar k=0$), use the average over $s=(L,\bar k+T)$ as in \eqref{eq:tail}.
+\item Add $\frac12d^2h_{\bar k}(s,\alpha)$, computed from \eqref{eq:inc} and \eqref{eq:hazard}, to the end probability.
+\item Omit the adjustment if $\alpha>R$, or if a long run was found and $L+t>R$.
+\end{enumerate}
+The rule reads at most the last $2R+2$ bits and at most $\bar k$ previous lengths. Its end probabilities lie uniformly near $\frac12$, and the stationary version of these transitions is the source.}}
+\end{center}
+
+\begin{remark}[What the rule stores]\label[remark]{rem:counters}
+With $\bar k=R$ the rule depends only on $\min(L,R)$, $\min(t,R)$ and the current age, which can be stored in $O(\log R)$ bits, and it lies in $\cH_{O(R^2)}=\cH_{O(\log^2(1/d))}$. The threshold in \eqref{eq:threshold} below therefore concerns run-window memory $\cM_k$, which must see back across $t$ singletons to find the last long run, and not the amount of stored information. By contrast, sources with a bounded number of states at the bit level lose $\Omega(d^2)$ \cite[Remark I.2]{KM13}.
+\end{remark}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{ll}
+\toprule
+Quantity & Meaning\\
+\midrule
+$k$ & previous complete lengths allowed in $\cM_k$\\
+$\bar k=\min(k,R)$ & lengths used by the rule\\
+$\alpha$ & age of the current run, counting the last emitted bit\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{ll}
+\toprule
+Window & Used for\\
+\midrule
+$2R+2$ bits & operating the rule\\
+$10R$ bits & predicting under the inverse source\\
+$16R$ bits & transferred tests in \eqref{eq:testtransfer}\\
+\bottomrule
+\end{tabular}
+\caption{Parameters of the rule (left) and the windows used in the proof (right). The proof uses longer windows than the rule needs.}
+\label{tab:windows}
+\end{table}
+
+\subsection{Conventions}
+
+In this section $p(R)$ denotes a polynomial bound in $R$ that may increase from line to line, and $E_R$ denotes an exponential error bounded by $Ce^{-cR}$ with $c>0$ possibly decreasing. Norms $\|\cdot\|_2$ of local functions are taken under fair bits. We first work with $0<d\le c_0R^{-6}$. Let $X^*$ be the inverse source of \cref{sec:upper}, whose output is $\mu_{g_R}$. For a stationary input $X$ put $\delta=\Cap(d)-I_d(X)+C_2e^{-c_2R}$, where the added term dominates the errors in \eqref{eq:sharpdef} and in the truncations below. Source symbols are used as expectation operators: $XJ=\E_XJ$.
+
+\subsection{Comparing an almost optimal input with the inverse source}
+
+\begin{lemma}[Second derivative near zero]\label{lem:secondderiv}
+For real potentials $v$ of range $l$ with $l^2\|v\|_\infty$ small and tests $U$ of range at most $l$,
+\begin{equation}\label{eq:secondderiv}
+\bigl|P''(v)[U,U]-\cV(U,U)\bigr|\le Cl^3\|v\|_\infty\|U\|_2^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$P''(v)[U,U]$ is the covariance sum of $U$ in the stationary normalised chain, by the spectral gap of the primitive transfer matrix. By \cref{lem:transition}, its blocks of length $l$ conditional on any earlier state have densities relative to fair bits within $\epsilon=Cl^2\|v\|_\infty$ of one. For lags up to $2l$, compare the joint law of at most $3l$ bits with fair bits directly by Cauchy--Schwarz, at cost $O(\epsilon\|U\|_2^2)$ per lag including the means. For larger lags, the $l$-step transition contracts the $\ell^1$ norm of rows of zero mass by the factor $\epsilon$ (subtract the common uniform row); apply this after each full intervening block, and bound the final conditional expectation by $C\|U\|_2$ times the remaining row norm. The geometric series gives \eqref{eq:secondderiv}.
+\end{proof}
+
+\begin{lemma}[Test transfer]\label{lem:testtransfer}
+For every test $J$ on at most $12R$ consecutive input bits,
+\begin{equation}\label{eq:testtransfer}
+\bigl|(X-X^*)J\bigr|\le p(R)\bigl(\sqrt\delta\,\|J\|_2+\delta\|J\|_\infty\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Move the test to the output by $T_\xi$, keeping spans up to $16R$; call the result $J'$. The omitted part has sup norm $E_R\|J\|_\infty$. In both norms $\|J'-J\|\le CRd\|J\|$, from the absolute gap weights, since each fixed selection of distinct sites preserves the fair law. By \cref{lem:secondderiv}, for $|t|\,\|J'\|_\infty\le c/R^2$ the quadratic cost of testing $g_R+tJ'$ is at most $CRt^2\|J\|_2^2$, including the overlapping terms of \eqref{eq:cV}. Apply \eqref{eq:sharpdef} and the variational inequality with both signs, taking $|t|$ the smaller of $\sqrt\delta/\|J\|_2$ and $c'/(R^2\|J\|_\infty)$; a zero test is trivial.
+\end{proof}
+
+\subsection{Conditional prediction}
+
+Let the past consist of the $m=10R$ bits up to the current bit, and let $m_R^*$ and $m_R^\dagger$ be the conditional means of the next change sign $\chi$ given this past, under $X^*$ and $\Xd$.
+
+\begin{lemma}[Conditional prediction]\label{lem:prediction}
+For $d\le c_0R^{-25}$,
+\begin{equation}\label{eq:prediction}
+\|m_R^*-m_R^\dagger-d^2h\|_2\le Cd^3+E_R,
+\end{equation}
+and for $d\le c_0R^{-6}$, $\|m_R^*\|_\infty+\|m_R^\dagger\|_\infty\le CR^4d$.
+\end{lemma}
+
+The restriction $d\le c_0R^{-25}$ avoids any condition on the Taylor remainder below and suffices for $R\sim A_0\ln(1/d)$. A polynomial loss in $R$ on the cubic error in \eqref{eq:prediction} would change the threshold \eqref{eq:threshold}, so the proof tracks it through the Taylor coefficients $c_{i,R}$ of $m_R^*-m_R^\dagger$, which do not depend on $d$. It shows
+\begin{equation}\label{eq:coeffs}
+\|c_{i,R+1}-c_{i,R}\|_2\le Ce^{-cR}\quad(i=1,2,3),\qquad
+\Bigl\|m_R^*-m_R^\dagger-\sum_{i=1}^3c_{i,R}d^i\Bigr\|_2\le CR^{24}d^4\quad(d\le c_0R^{-25}),
+\end{equation}
+where the first bound uses analytic approximants on $|d|\le c_0(R+1)^{-6}$. Telescoping it bounds $\sup_R\|c_{3,R}\|_2$, and $CR^{24}d^4\le Cd^3$ in the stated range.
+
+\begin{proof}
+\emph{Sup bounds and analyticity.} Under either reference source, probabilities of words of length at most $12R+1$ relative to the fair law are $1+O(R^4|d|)$, analytically for $|d|\le c_0R^{-6}$. For the renewal source use the product of run probabilities and tails, including the length-biased formula for constant words; each factor differs from its geometric value by $O(R^2|d|)$. For the inverse source, the spectral projection of $\bA_{g_R}^{2R}$ near one differs from $\Pi$ by $O(R^3|d|)$ in row-sum norm, by the resolvent argument of \cref{lem:analytic}. Applied to $\one$ it gives a right eigenvector with entries $1+O(R^3|d|)$; the matrix commutes with the projection and its eigenvalue on the projected line is the branch near one, by continuity. So the normalised transitions relative to fair are $1+O(R^3|d|)$. The stationary row has bounded $\ell^1$ norm by the same projection after diagonal conjugation, and the product estimate for $N_w-M_w$ in \cref{lem:blockreset} extends to all $j\le12R+1$ by the same telescoping, since $jR^3|d|=O(R^4|d|)$. Dividing cylinder probabilities gives the sup bound and analyticity, also for complex $d$.
+
+\emph{Finite memory of the inverse source.} For real $d$, conditioning $X^*$ on any longer past instead of the last $m$ bits changes its prediction by at most $p(R)d^4$. By \cref{lem:blockreset} the normalised row update over $2R$ fixed bits has Lipschitz constant $CR^4d$ in $\ell^1$ on mass-one rows of norm at most two: after scaling, its matrix differs by $O(R^4d)$ from the matrix whose rows all equal one point mass, a row difference has mass zero and annihilates that part, and the normalising denominators are near one. For an initial partial block $w$, comparison with the positive row $\pi M_w$ through the product estimate of \cref{lem:blockreset} gives $\|\pi N_w/(\pi N_w\one)\|_1\le1+O(R^4d)<2$. Decomposing any prefix into an initial partial block followed by complete blocks, every conditioning history leaves a row of norm at most two, and the last $m=10R$ bits apply five contractions. The same holds for a suffix of $10R$ bits in the reference with parameter $R+1$, using four full blocks. Hence the predictions given $10R$ and $10(R+1)$ bits have the same Taylor coefficients through degree three.
+
+\emph{Convergence of the coefficients.} Compare consecutive reference sources on the same $10R$-bit past. Their input laws on $10R+1$ bits differ in total variation by $E_R$, by \eqref{eq:testtransfer} applied to the second source, whose gap is exponentially small by \eqref{eq:pressure}. Since past densities are bounded below and predictions are bounded, two joint laws $P,Q$ of past and next bit satisfy $\|m_P-m_Q\|_2^2\le C\|P-Q\|_{\rm TV}$. For renewal predictions, changing the past length matters only on a constant suffix, of exponentially small fair probability. The forward-difference argument of \cref{lem:interp}, applied in $L^2$ with the analytic sup bounds, gives \eqref{eq:coeffs}: the coefficients of degree one, two and three converge exponentially as functions of a common infinite fair past, the constant term vanishes, and the remainder after degree three is $O(R^{24}d^4)$ by Cauchy's estimate.
+
+\emph{Identification.} Take $R=\lceil A_0\ln(1/d)\rceil$ and a fixed cylinder function $f$ of the past. By \eqref{eq:responsein}, \eqref{eq:limitcov} and the near optimality of $X^*$, $(X^*-\Xd)(\chi f)=d^2\E_0[hf]+o(d^2)$. Replacing $\Xd$ by $X^*$ in the past average of $m_R^\dagger f$ costs $O(p(R)d^3)+E_R$ by \eqref{eq:testtransfer} and the sup bound, so the left side is $X^*((m_R^*-m_R^\dagger)f)+o(d^2)$, and the past density tends uniformly to one. Dividing by $d$ shows that the limit of the first coefficient vanishes against all cylinder functions, hence in $L^2$. Its exponential convergence then gives $\|m_R^*-m_R^\dagger\|_2=O(d^2)+E_R$, so the change from the $X^*$-past density to the fair density costs only $O(R^4d^3)+E_R=o(d^2)$; division by $d^2$ then identifies the second limit as $h$.
+\end{proof}
+
+\subsection{Matching the conditional error to the rate}
+
+From here on $R=\lceil A_0\ln(1/d)\rceil$ with $A_0$ so large that all exponential errors, and their square roots, are $O(d^{10})$. Let $k\le R$. Let $\mathcal E$ be the event that the age $\alpha$ and the previous $k$ complete lengths can be read, with their delimiting changes, in the last $10R$ bits, that is $\alpha+\sum\mathbf r_k<10R$; its fair complement has probability $E_R$. Put $S=(\text{current symbol},\alpha,\mathbf r_k)$. On $\mathcal E$ let $\bar m$ be the conditional average of $m_R^*$ given $S$ under $X^*$, and put $r=\one_{\mathcal E}(m_R^*-\bar m)$ (functions multiplied by $\one_{\mathcal E}$ are extended by zero).
+
+\begin{lemma}[Conditional error]\label{lem:conderror}
+\begin{equation}\label{eq:conderror}
+\Bigl|\,\|r\|_{L^2(X^*)}-d^2\sqrt{2K_k}\,\Bigr|\le Cd^3+p(R)d^3\sqrt{K_k}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$\|r\|_{L^2(X^*)}$ is the $L^2(X^*)$ distance from $m_R^*$ to functions of $S$ on $\mathcal E$. Changing the past density to fair changes it by a factor $1+O(R^4d)$. On $\mathcal E$, $m_R^\dagger$ depends only on the age. Use \eqref{eq:prediction} and \eqref{eq:Kk}: the symbol is independent of the signs under fair bits and $\mathcal E$ is determined by $S$. Omitting $\mathcal E^c$ costs exponentially little, by the bounded fourth moment of $h$ and conditional Jensen.
+\end{proof}
+
+\begin{proof}[Proof of the lower side of \eqref{eq:uniform}]
+Let $X\in\cM_k$. On $\mathcal E$ its conditional change mean is a function $m_X$ of $S$ (extended arbitrarily within $[-1,1]$ on states it never visits). Put $a_X=\one_{\mathcal E}(m_X-\bar m)$. Applying \eqref{eq:testtransfer} to $J=(\chi-m_X)a_X$, for which $XJ=0$, $X^*J=-\|a_X\|^2_{L^2(X^*)}$ and $\|J\|_2\le C\|a_X\|_{L^2(X^*)}$, gives $\|a_X\|_{L^2(X^*)}\le p(R)\sqrt\delta$. Next $X^*(a_Xr)=0$, so \eqref{eq:testtransfer} and the sup bound of \cref{lem:prediction} give $|X(a_Xr)|\le p(R)d\,\delta$.
+
+Let $F=(\chi-\bar m)r$, so $X^*F=\|r\|^2_{L^2(X^*)}$ and $XF=X(a_Xr)$. Test the output deficit at $g_R-F'$, with $F'$ the truncated inverse transfer of $F$ as in \cref{lem:testtransfer}. The linear term is $X^*F-XF+O(E_R)$. The quadratic cost is at most $\frac12(1+p(R)d)\|r\|^2_{L^2(X^*)}$: indeed $\cV(\chi r,\chi r)=\|r\|_2^2$ by the fair martingale property, $\|F'-\chi r\|_2\le p(R)d\|r\|_2$, the form \eqref{eq:cV} on this range has operator norm $O(R)$ in $L^2$, and \eqref{eq:secondderiv} applies along the segment since $\|F'\|_\infty\le p(R)d$. By \eqref{eq:sharpdef},
+\[
+\Cap-I_d(X)\ge\tfrac12(1-p(R)d)\|r\|^2_{L^2(X^*)}-O(E_R),
+\]
+after absorbing $b(d)$ into $p(R)d$ and moving the $p(R)d\,\delta$ term to the left. With \eqref{eq:conderror} this is the lower side.
+\end{proof}
+
+\begin{proof}[Proof of the upper side of \eqref{eq:uniform}]
+Let $\mu$ be the law of the rule. Its $10R$-bit past density is $1+O(p(R)d)$ relative to fair, as each transition is near fair. Its conditional change mean $m_\mu$ differs from $m_R^\dagger+d^2h_k$ in fair $L^2$ by $E_R$, because the adjustment is truncated only for excessive age or $L+t>R$, of exponentially small fair probability (use the fourth moment bound again). By \eqref{eq:prediction} and $\|h_k-h\|_2=\sqrt{2K_k}$, first in fair $L^2$ and then changing measure only for the difference of two finite-window predictors,
+\[
+\|m_\mu-m_R^*\|_{L^2(\mu)}\le(1+p(R)d)\,d^2\sqrt{2K_k}+Cd^3.
+\]
+Longer pasts change the prediction of $X^*$ by at most $p(R)d^4$. The divergence between two binary laws with sign means near zero is at most half the squared mean difference times $1+O(p(R)d)$, so by the chain rule the input divergence rate of $\mu$ from $X^*$ is at most $\frac12(1+p(R)d)(\|m_\mu-m_R^*\|_{L^2(\mu)}+p(R)d^4)^2$. By the conditioning argument of \cref{lem:cost} this dominates $1-d$ times the output divergence rate from $\mu_{g_R}$, which equals the output deficit at $g_R$ by telescoping the normalised log transitions (the reference output has a linear negative log bound by \cref{lem:transition}). Both sources satisfy the cylinder bound, so \eqref{eq:twosided} gives the upper side.
+
+For $k>R$ use $\Delta_k\le\Delta_R$ and $K_k\le K_R$. Choosing $A_0>2/\ln2$ in addition to the earlier requirements, \cref{thm:price} gives $d^2\sqrt{K_R}=O(d^3)$, and the rule with $\bar k=R$ gives $\sqrt{\Delta_k}\le\sqrt{\Delta_R}=O(d^3)$, so both terms in \eqref{eq:uniform} are $O(d^3)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:uniform}]
+The two sides give
+\begin{equation}\label{eq:uniform}
+\Bigl|\sqrt{\Delta_k}-d^2\sqrt{K_k}\Bigr|\le C_1d^3+C_1d\,(\log_2(1/d))^{B_1}\,d^2\sqrt{K_k}
+\end{equation}
+for all $k\ge0$ and $0<d<d_0$, with $d_0$ independent of $k$. Hence $\Delta_{k(d)}=O(d^6)$ if and only if $K_{k(d)}=O(d^2)$, and by $K_k\sim2\cdot2^{-k}/k^2$ (\cref{thm:price}) this holds if and only if
+\begin{equation}\label{eq:threshold}
+k(d)\ge2\log_2(1/d)-2\log_2\log_2(1/d)-O(1),
+\end{equation}
+where the $O(1)$ allows any bounded shortfall.
+\end{proof}
+
+The theorem does not claim a positive sixth-order lower bound above the threshold. The leading part of the threshold is $7.8$ run lengths at $d=10^{-2}$, $13.3$ at $d=10^{-3}$ and $31.2$ at $d=10^{-6}$, but the $O(1)$ term is not explicit.
+
+\section{Numerical values}\label{sec:numbers}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Input restriction & Coefficient (nats) & Coefficient (bits) & Loss at $d=0.01$ (bits)\\
+\midrule
+The source $\Xd$ of \cite{KM13} ($K$) & 19.525151333 & 28.168839001 & $2.8\times10^{-7}$\\
+Best independent runs ($K_0$) & 0.088893965 & 0.128246882 & $1.3\times10^{-9}$\\
+One previous length ($K_1$) & 0.026771653 & 0.038623331 & $3.9\times10^{-10}$\\
+Two previous lengths ($K_2$) & 0.004971489 & 0.007172343 & $7.2\times10^{-11}$\\
+Three previous lengths ($K_3$) & 0.002025389 & 0.002922019 & $2.9\times10^{-11}$\\
+Four previous lengths ($K_4$) & 0.000842926 & 0.001216085 & $1.2\times10^{-11}$\\
+Five previous lengths ($K_5$) & 0.000356822 & 0.000514785 & $5.1\times10^{-12}$\\
+Eight previous lengths ($K_8$) & 0.000029174 & 0.000042089 & $4.2\times10^{-13}$\\
+\bottomrule
+\end{tabular}
+\caption{Fourth-order loss coefficients, per input bit, rounded with absolute error below $10^{-9}$. The last column is the leading term $K_kd^4$ only; the error terms have no explicit constants, so it is a scale indication, not a bound.}
+\label{tab:values}
+\end{table}
+
+The enclosures, to 18 decimal places in nats, are
+\[
+\begin{array}{rl}
+K\in&[19.525151333012617611,\ 19.525151333012617612],\\
+K-K_0\in&[19.436257368444656713,\ 19.436257368444656714],\\
+K_0\in&[0.088893964567960897,\ 0.088893964567960898],\\
+K_0/K\in&[0.004552792603336256,\ 0.004552792603336257].
+\end{array}
+\]
+So the best independent-run source removes all but about $0.4553\%$ of the fourth-order loss of $\Xd$. This compares leading coefficients as $d\to0$ and does not bound the loss at any fixed $d$. The values are small in absolute terms: at $d=0.01$ the leading loss of $\Xd$ is $2.8\times10^{-7}$ bits per input bit, while the capacity there is about $0.92$ bits. The results are structural, not a recipe for better practical codes.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.52cm,y=0.62cm,font=\small]
+\draw[->] (0,0) -- (25.2,0) node[below left] {$k$};
+\draw[->] (0,0) -- (0,10.6) node[above] {$-\log_{10}$};
+\foreach \k in {0,4,...,24} { \draw (\k,0) -- (\k,-0.12) node[below] {\k}; }
+\foreach \y in {2,4,6,8,10} { \draw (0,\y) -- (-0.12,\y) node[left] {\y}; }
+\draw[thick,blue!70!black] plot[mark=*,mark size=1.1pt] coordinates {(0,1.0511) (1,1.5723) (2,2.3035) (3,2.6935) (4,3.0742) (5,3.4475) (6,3.8148) (7,4.1771) (8,4.5350) (9,4.8892) (10,5.2402) (11,5.5883) (12,5.9340) (13,6.2773) (14,6.6186) (15,6.9581) (16,7.2958) (17,7.6321) (18,7.9669) (19,8.3004) (20,8.6328) (21,8.9640) (22,9.2942) (23,9.6234) (24,9.9517)};
+\draw[thick,dashed,red!70!black] plot coordinates {(1,0.0000) (2,0.9031) (3,1.5563) (4,2.1072) (5,2.6021) (6,3.0615) (7,3.4964) (8,3.9134) (9,4.3167) (10,4.7093) (11,5.0931) (12,5.4697) (13,5.8402) (14,6.2056) (15,6.5666) (16,6.9237) (17,7.2774) (18,7.6281) (19,7.9760) (20,8.3216) (21,8.6650) (22,9.0065) (23,9.3461) (24,9.6841)};
+\node[blue!70!black,anchor=west] at (14.5,4.6) {$K_k$ (computed)};
+\node[red!70!black,anchor=west] at (9.2,6.9) {$2\cdot2^{-k}/k^2$};
+\end{tikzpicture}
+\caption{The price of $k$ remembered run lengths: $-\log_{10}K_k$ (nats) against $k$, with the asymptotic form $2\cdot2^{-k}/k^2$ of \cref{thm:price} (dashed). For comparison, $K\approx19.5$ for the source of \cite{KM13} would sit at $-1.29$. Each remembered length roughly halves the loss; the asymptotic form is approached slowly, with $k^22^kK_k=0.478$, $0.849$ and $1.080$ at $k=8,16,24$. Values from the 40-digit recomputation of \cref{sec:consistency}; interval enclosures exist for $k\le5$, $k=8$ and $k=16,32,\dots,256$.}
+\label{fig:Kk}
+\end{figure}
+
+\paragraph{How the enclosures are computed.}
+Formulas \eqref{eq:Kk} and \eqref{eq:tail} reduce every coefficient to sums over $G$ and $G_1+G_2$ (with weights $2^{-n}$ and $(n-1)2^{-n}$) of the explicit functions $\phi$, $z$, $\gamma$, $\sigma$, $\bar H$, $\mathcal C$ and $\rho_j$. Separate $\inc$ into $\sigma(j)-\lambda j+\one_{\{j\ge2\}}\bar H(j,0)$ and a residual. For $t=0,1$ the residual is $2^t\bar H(L,0)$ if $j=1$ and its negative otherwise, since $\bar H(L,0)=\bar H(L,2)/4$; for $t\ge2$ it is $\rho_j(L+t)$. To average the residual and its square given $t\ge k$ for $k=0,1$, mix the cases $t=k$ and $t\ge k+1$ in equal parts; for $k\ge2$, $L+t$ given $t\ge k$ has the law of $k+G_1+G_2$. The supplied program evaluates all sums with integer interval arithmetic, truncated at $n=256$ and enlarged by $2^{-100}$ on both sides; \cref{app:tails} justifies the enlargement. Integer endpoints have denominator $2^{192}$. Logarithms of integers use $\ln\frac{1+y}{1-y}=2\sum_{i\ge0}y^{2i+1}/(2i+1)$ with $0\le y\le\frac13$ after extracting powers of two, with 80 terms (tail below $2^{-192}$), each rounded down with one unit allowed, and all later operations rounded outwards. $K$ is recovered as $(K-K_0)+K_0$ with $K-K_0=\frac14\E_G(\E_s\inc(s,G))^2$.
+
+\section{Consistency checks and independent recomputation}\label{sec:consistency}
+
+These checks test finite statements and numbers. They do not check the analytic proofs.
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Reproduction of the constants of \cite{KM13}.} By \cref{lem:identity} and the first-order computation of \cref{sec:renewal}, $[d](\Cap+b)=a-\ln2$ and $[d^2](\Cap+b)=\lambda-a$, using $\E_0W_R\to\lambda$. Converting to the form \eqref{eq:KM} gives $A_1=(1+\ln2-a)/\ln2$ and $A_2=(\lambda-a+\frac12)/\ln2$. With $a=0.893141820869792$ and $\lambda=1.556343951010053$ this yields $A_1=1.154163765$ and $A_2=1.678145945$, agreeing with all printed digits of \cite[Theorem I.1]{KM13}. The quantity $\lambda$ is computed from the run decomposition \eqref{eq:factor}, which \cite{KM13} does not use, so this is an independent check of \eqref{eq:factor} and \eqref{eq:gamma} at second order.
+\item \textbf{Run decomposition.} \Cref{lem:factor} was verified by exact enumeration for all $524{,}286$ binary words of lengths $1$ to $18$, by comparing $S_2+S_1-\sum_jS_1(\cdot\setminus j)$, computed from trace multiplicities, with the right side of \eqref{eq:factor}; also for $300$ random words of lengths $40$ to $80$, using a dynamic-programming embedding count that was itself checked against brute force on $200$ words.
+\item \textbf{Witness.} The value $e^{\Delta}=156250000/600362847$ was recomputed exactly; \eqref{eq:d2g} summed over windows at $R=36$ in random contexts reproduces $J(U)-J(V)$; and $\cV(\one_U-\one_V,\one_U-\one_V)=2^{-35}$ exactly.
+\item \textbf{Closed form for $J_\ell$.} $J(\omega\,\mathtt{alt}_\ell\,\omega)-\phi(2\ell+4)+(2\ell-1)\phi(2)$ equals $64\ln2-30\ln3=11.403050895793\ldots$ for $\ell=1,\dots,20$.
+\item \textbf{Inverse source.} For a randomly chosen potential of range three at $d=0.05$, the matrices $N_b$ have a negative entry ($-0.0166$), while $N\one=\one$, $\pi N=\pi$, all input cylinder weights up to length 12 are positive, and thinning the inverse source by brute force reproduces $\mu_u$ on all 126 output words of lengths 1 to 6 to $2\times10^{-16}$.
+\item \textbf{Coefficients.} An independent program in exact rational and high-precision decimal arithmetic recomputed $K$, $K-K_0$ and $K_0,\dots,K_{24}$ from \eqref{eq:Kk}, \eqref{eq:tail} and \eqref{eq:gamma}; all values agree with the interval enclosures to within $10^{-18}$, and $K=K_0+(K-K_0)$ holds to $10^{-18}$. A second supplied program computes the same coefficients in floating point by summing $h^2$ over individual bit decisions, and agrees to $10^{-12}$.
+\item \textbf{Monte Carlo.} Under fair bits, the variance of $J(x)-\sum_{\rm runs}\gamma(r)$ over random words of length $n$, divided by $2n$, estimates $K$. With $20{,}000$ words of length $1000$ it gives $19.68\pm0.31$, and with $8{,}000$ words of length $4000$ it gives $19.46\pm0.34$, consistent with $K=19.525$.
+\item \textbf{Comparison with \cite{AIT7}.} If the lower bound claimed there holds, the optimal gain $\Var(R_G)$ from second-order changes of the independent run law equals $K-K_0=19.436257368\ldots$ nats. The leading growth of both run functions is $\frac14\ell^2\ln^2\ell$; the identity was not checked term by term.
+\end{enumerate}
+
+\section{Limitations and open problems}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Asymptotic only.} Every result is a statement as $d\to0$. The constants $c,c_0,C,R_0$ of \cref{thm:pressure} and $C_1,B_1$ of \cref{thm:uniform} are not explicit, so no capacity bound at any fixed $d>0$ follows, and the coefficient values do not bound the loss at fixed $d$.
+\item \textbf{Convergence.} \Cref{thm:expansion} gives an asymptotic expansion to every order. Whether the series converges, and its radius, remain open; the shrinking-disc method gives no common disc of analyticity. Unverified notes report that the expansion of $I_d(\Xd)$ has zero radius of convergence \cite{AIT3d} and give numerical evidence against convergence after optimisation in a solvable model \cite{AIT8}. Since $\Cap$ and $I_d(\Xd)$ differ at order $d^4$, neither settles the question for $\Cap$.
+\item \textbf{Higher coefficients.} The coefficient $A_3$ of $d^3$ in the capacity is not computed. By \cref{cor:cubic} it equals the cubic coefficient of $I_d(\Xd)$, for which \cite{AIT3} gives a convergent series; evaluating it needs the three-deletion terms of the alignment reward, an analogue of \eqref{eq:factor} for three deletions, which was not attempted. The coefficient of $d^4$ in $\Cap$ is not determined by the present results either.
+\item \textbf{The uniform theorem.} \Cref{thm:uniform} is the longest and most delicate argument, and its threshold has an unspecified $O(1)$ term. There is no claim of a positive sixth-order loss above the threshold.
+\item \textbf{Checking.} The proofs were read by an AI reviewer and audited adversarially by a second AI model; this is not peer review, and nothing is formalised in a proof assistant. The computations check finite identities and numerical values only.
+\end{itemize}
+
+\appendix
+
+\section{Tail bounds for the interval enclosures}\label{app:tails}
+
+The enclosures of \cref{sec:numbers} truncate every expectation over $G$ or $G_1+G_2$ at $n=256$ and widen the result by $2^{-100}$ on each side. This appendix shows that the discarded terms are smaller, for every coefficient tabulated ($k\le256$). The bounds are deliberately loose; each follows from $0\le\phi(n)\le n^2$, $\ln n\le n$ and the moments $\E G=2$, $\E G^2=6$, $\E G^3=26$, $\E G^4=150$.
+\begin{enumerate}[leftmargin=1.5em]
+\item $a=\frac12\E\phi(G)\le\frac12\E G^2=3$, so $|z_j|\le j^2+3j\le4j^2$ and $|z_1|\le3$.
+\item In \eqref{eq:gamma}, $\frac12(j+1)|z_{j+1}|\le2(j+1)^3$, $j|z_j|\le4j^3$, $\sum_{i<j}|z_i|\le2j^3$, $\frac12(j-1)|z_1|\le2j$ and $\frac12z_j^2\le8j^4$; hence $|\gamma(j)|\le18(j+1)^4$. Also $|\Phi(r)|\le\binom r2^2+r^2+r^3\le2(r+1)^4$, so $|\sigma(j)|\le20(j+1)^4\le64(j+1)^4$.
+\item With $Z\sim G-1$ and $M\sim G+1$ independent, $\E(Z+M)=4$ and $\E(Z+M)^2=20$, so $|\mathcal C(x)|\le(x^2+8x+20)+\E(M+1)^2+\phi(2)\le29(x+1)^2+20\le64(x+1)^2$. In the same way $|\bar H(L,0)|\le50(L+1)^2\le128(L+1)^2$.
+\item $\E(G+1)^4=299$ and $\E(G_1+G_2+1)^4=1565$ (exact sums), so $|\lambda|\le\frac12(64\cdot299+\frac12\cdot128\cdot18)<2^{17}$, using $\E(L+1)^2=\E(G+2)^2=18$.
+\item For $t\ge2$ the residual $\rho_j(x)$ of $\inc$ is bounded by $256(x+j+1)^2$ by items 1--3, and for $t=0,1$ the residual is at most $2\cdot128(L+1)^2$. With $x=k+G_1+G_2$ and $k\le256$, the mean square of the residual over the history is at most $2^{60}(j+1)^4$, using the fourth moments in item 4.
+\item Hence every discarded summand, before weighting, is at most $2^{70}(n+1)^8$ in absolute value, also after squaring the conditional mean of $\inc$. With weights at most $(n-1)2^{-n}$, the first omitted weighted term ($n=257$) is $2^{70}\cdot258^8\cdot256\cdot2^{-257}<2^{-114.9}$, and the ratio of consecutive terms is below $\frac12(1+\frac1{256})^9<0.52$. The whole tail is therefore below $2^{-114.9}/0.48<2^{-113}$, far inside the widening of $2^{-100}$.
+\end{enumerate}
+A numerical scan of the actual functions for arguments up to $300$ (program \texttt{check\_envelopes.py}) finds each below its envelope; the largest ratio is $0.22$, for $|z_j|$, and all others are below $0.06$.
+
+\section{Programs and how to reproduce the checks}\label{app:code}
+
+The supplementary files contain two sets of programs. Both use only the Python standard library and run on one processor thread.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.3cm}@{}}
+\toprule
+Program & What it checks & Where used\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Supplied with the original proposal}}\\
+\texttt{coefficients.py} & integer interval enclosures of $K$, $K-K_0$, $K_k$ & \cref{tab:values}\\
+\texttt{hazard.py} & the same coefficients by summing bit-level hazard corrections & \cref{sec:consistency}\\
+\texttt{factor.py} & \eqref{eq:factor} for all words of length at most 12 & \cref{lem:factor}\\
+\texttt{check.py} & witness ratio, finite localisation at $R=36,37,41$, a signed inverse example, the alternating-pair rule, mask-level checks of \cref{lem:fixed,lem:cover} & \cref{sec:witness}\\
+\texttt{source.py} & the run-ending rule on 252 histories and both cutoffs & \cref{sec:uniform}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Written independently for this paper}}\\
+\texttt{words.py} & exact embedding counts, $S_i$, $J$ and the right side of \eqref{eq:factor} & library\\
+\texttt{check\_factorisation.py} & \eqref{eq:factor} for all words of length $\le18$ and random long words & \cref{lem:factor}\\
+\texttt{check\_witness.py} & $e^\Delta$, window sums of \eqref{eq:d2g}, the closed form of $J_\ell$ & \cref{prop:Delta,lem:Jell}\\
+\texttt{check\_vff.py} & $\cV(\one_U-\one_V,\one_U-\one_V)=2^{-35}$ & \cref{sec:witness}\\
+\texttt{check\_inverse.py} & negative entries, positivity and exact thinning for an inverse source & \cref{lem:blockreset,lem:thinback}\\
+\texttt{check\_series.py} & $K$, $K_k$, $\lambda$ and the constants $A_1,A_2$ of \cite{KM13} & \cref{sec:numbers,sec:consistency}\\
+\texttt{check\_montecarlo.py} & a Monte Carlo estimate of $K$ & \cref{sec:consistency}\\
+\texttt{check\_envelopes.py} & numerical scan of the tail envelopes & \cref{app:tails}\\
+\bottomrule
+\end{tabularx}
+\caption{Programs. The script \texttt{reproduce.sh} runs all of them; measured times are given in the accompanying README.}
+\label{tab:code}
+\end{table}
+
+\section*{Acknowledgements and provenance}
+
+This paper is an AI-assisted revision and extension of an AI-generated proposed proof. Its proofs were read by an AI reviewer and audited adversarially by a second AI model; neither is peer review. The author is listed as Anonymous. The text is released under CC0-1.0 and the original programs under the MIT licence.
+
+\begin{thebibliography}{99}\small\raggedright
+
+\bibitem{AIT2}
+Agentic Information Theory (public repository of AI-generated research attempts), folder \texttt{attempts/deletion-channel-small-d-asymptotics/} at revision \texttt{4b4561a2e83cdd26bb0704ed996a907827426204}, \emph{Analytic finite-block excess}, note dated 2 December 2026 (git blob \texttt{57d04f1796}). Marked unverified. \url{https://github.com/gokhanmergen/agentic-information-theory}
+
+\bibitem{AIT3}
+Agentic Information Theory (public repository of AI-generated research attempts), folder \texttt{attempts/deletion-channel-small-d-asymptotics/} at revision \texttt{4b4561a2e83cdd26bb0704ed996a907827426204}, \emph{Localisation and renewal expansion}, note dated 3 December 2026 (git blob \texttt{333ae634a8}). Marked unverified. \url{https://github.com/gokhanmergen/agentic-information-theory}
+
+\bibitem{AIT3d}
+Agentic Information Theory (public repository of AI-generated research attempts), folder \texttt{attempts/deletion-channel-small-d-asymptotics/} at revision \texttt{4b4561a2e83cdd26bb0704ed996a907827426204}, \emph{Divergence of the renewal-input expansion}, note dated 3 December 2026 (git blob \texttt{dfc51802de}). Marked unverified. \url{https://github.com/gokhanmergen/agentic-information-theory}
+
+\bibitem{AIT3n}
+Agentic Information Theory (public repository of AI-generated research attempts), folder \texttt{attempts/deletion-channel-small-d-asymptotics/} at revision \texttt{4b4561a2e83cdd26bb0704ed996a907827426204}, \emph{Cubic coefficient of optimised finite blocks}, note dated 3 December 2026 (git blob \texttt{cbc9e0cfdd}). Marked unverified. \url{https://github.com/gokhanmergen/agentic-information-theory}
+
+\bibitem{AIT7}
+Agentic Information Theory (public repository of AI-generated research attempts), folder \texttt{attempts/deletion-channel-small-d-asymptotics/} at revision \texttt{4b4561a2e83cdd26bb0704ed996a907827426204}, \emph{Fourth-order renewal perturbation}, note dated 7 December 2026 (git blob \texttt{59803c531e}). Marked unverified. \url{https://github.com/gokhanmergen/agentic-information-theory}
+
+\bibitem{AIT8}
+Agentic Information Theory (public repository of AI-generated research attempts), folder \texttt{attempts/deletion-channel-small-d-asymptotics/} at revision \texttt{4b4561a2e83cdd26bb0704ed996a907827426204}, \emph{Optimised run laws in a solvable in-run model}, note dated 8 December 2026 (git blob \texttt{7463d3ab00}). Numerical evidence. Marked unverified. \url{https://github.com/gokhanmergen/agentic-information-theory}
+
+\bibitem{Bow75}
+R.~Bowen, \emph{Equilibrium States and the Ergodic Theory of Anosov Diffeomorphisms}, Lecture Notes in Mathematics 470, Springer, 1975.
+
+\bibitem{CR21}
+M.~Cheraghchi and J.~Ribeiro, An overview of capacity results for synchronization channels, \emph{IEEE Trans.\ Inf.\ Theory} 67(6):3207--3232, 2021. doi:10.1109/TIT.2020.2997329.
+
+\bibitem{DMP07}
+S.~Diggavi, M.~Mitzenmacher and H.~D.~Pfister, Capacity upper bounds for the deletion channel, \emph{Proc.\ IEEE ISIT 2007}, 1716--1720. doi:10.1109/ISIT.2007.4557469.
+
+\bibitem{Dob67}
+R.~L.~Dobrushin, Shannon's theorems for channels with synchronization errors, \emph{Problemy Peredachi Informatsii} 3(4):18--36, 1967 (English translation in \emph{Problems of Information Transmission} 3(4):11--26).
+
+\bibitem{DM07}
+E.~Drinea and M.~Mitzenmacher, Improved lower bounds for the capacity of i.i.d.\ deletion and duplication channels, \emph{IEEE Trans.\ Inf.\ Theory} 53(8):2693--2714, 2007. doi:10.1109/TIT.2007.901221.
+
+\bibitem{FD10}
+D.~Fertonani and T.~M.~Duman, Novel bounds on the capacity of the binary deletion channel, \emph{IEEE Trans.\ Inf.\ Theory} 56(6):2753--2765, 2010. doi:10.1109/TIT.2010.2046210.
+
+\bibitem{HM09}
+G.~Han and B.~Marcus, Asymptotics of input-constrained binary symmetric channel capacity, \emph{Ann.\ Appl.\ Probab.} 19(3):1063--1091, 2009. doi:10.1214/08-AAP570.
+
+\bibitem{ISW16}
+A.~R.~Iyengar, P.~H.~Siegel and J.~K.~Wolf, On the capacity of channels with timing synchronization errors, \emph{IEEE Trans.\ Inf.\ Theory} 62(2):793--810, 2016. doi:10.1109/TIT.2015.2504358.
+
+\bibitem{KMS10}
+A.~Kalai, M.~Mitzenmacher and M.~Sudan, Tight asymptotic bounds for the deletion channel with small deletion probabilities, \emph{Proc.\ IEEE ISIT 2010}, 997--1001. doi:10.1109/ISIT.2010.5513746.
+
+\bibitem{KM10}
+Y.~Kanoria and A.~Montanari, On the deletion channel with small deletion probability, \emph{Proc.\ IEEE ISIT 2010}, 1002--1006. doi:10.1109/ISIT.2010.5513745.
+
+\bibitem{KM13}
+Y.~Kanoria and A.~Montanari, Optimal coding for the binary deletion channel with small deletion probability, \emph{IEEE Trans.\ Inf.\ Theory} 59(10):6192--6219, 2013. doi:10.1109/TIT.2013.2262020. Preprint arXiv:1104.5546 (Conjecture 6.4 there is Conjecture VI.4 of the journal version).
+
+\bibitem{Kat95}
+T.~Kato, \emph{Perturbation Theory for Linear Operators}, reprint of the 1980 edition, Classics in Mathematics, Springer, 1995.
+
+\bibitem{KFD26}
+H.~Khodaiemehr, C.~Feng and T.~M.~Duman, Improved lower bounds on the capacity of the binary deletion channel via a learning approach to run-length inputs, arXiv:2609.24908v2, 2026.
+
+\bibitem{KD10}
+A.~Kirsch and E.~Drinea, Directly lower bounding the information capacity for channels with i.i.d.\ deletions and duplications, \emph{IEEE Trans.\ Inf.\ Theory} 56(1):86--102, 2010. doi:10.1109/TIT.2009.2034883.
+
+\bibitem{LT21}
+Y.~Li and V.~Y.~F.~Tan, On the capacity of channels with deletions and states, \emph{IEEE Trans.\ Inf.\ Theory} 67(5):2663--2679, 2021. doi:10.1109/TIT.2020.3043117.
+
+\bibitem{Mit09}
+M.~Mitzenmacher, A survey of results for deletion channels and related synchronization channels, \emph{Probab.\ Surveys} 6:1--33, 2009. doi:10.1214/08-PS141.
+
+\bibitem{MD06}
+M.~Mitzenmacher and E.~Drinea, A simple lower bound for the capacity of the deletion channel, \emph{IEEE Trans.\ Inf.\ Theory} 52(10):4657--4660, 2006. doi:10.1109/TIT.2006.881844.
+
+\bibitem{Pap26}
+D.~Papailiopoulos, Binary deletion channel capacity to within one hundredth of a bit, arXiv:2609.19412, 2026.
+
+\bibitem{PP90}
+W.~Parry and M.~Pollicott, Zeta functions and the periodic orbit structure of hyperbolic dynamics, \emph{Ast\'erisque} 187--188, 1990.
+
+\bibitem{RD15}
+M.~Rahmati and T.~M.~Duman, Upper bounds on the capacity of deletion channels using channel fragmentation, \emph{IEEE Trans.\ Inf.\ Theory} 61(1):146--156, 2015. doi:10.1109/TIT.2014.2368553.
+
+\bibitem{Rue04}
+D.~Ruelle, \emph{Thermodynamic Formalism}, 2nd edition, Cambridge University Press, 2004.
+
+\bibitem{SSBY25}
+S.~Singhvi, O.~Sabary, D.~Bar-Lev and E.~Yaakobi, Conditional entropies of $k$-deletion/insertion channels, arXiv:2407.10026v2, 2025.
+
+\bibitem{TPFV22}
+I.~Tal, H.~D.~Pfister, A.~Fazeli and A.~Vardy, Polar codes for the deletion channel: weak and strong polarization, \emph{IEEE Trans.\ Inf.\ Theory} 68(4):2239--2265, 2022. doi:10.1109/TIT.2021.3136440.
+
+\bibitem{VTR13}
+R.~Venkataramanan, S.~Tatikonda and K.~Ramchandran, Achievable rates for channels with deletions and insertions, \emph{IEEE Trans.\ Inf.\ Theory} 59(11):6990--7013, 2013. doi:10.1109/TIT.2013.2278181.
+
+\bibitem{Wal82}
+P.~Walters, \emph{An Introduction to Ergodic Theory}, Graduate Texts in Mathematics 79, Springer, 1982.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using these metadata."
+type: software
+title: "The fourth-order loss of independent-run inputs on the binary deletion channel: a proposed proof of the Kanoria–Montanari conjecture, and the price of finite run memory"
+abstract: "Unrefereed research candidate. A proposed proof of the Kanoria–Montanari conjecture, and the price of finite run memory. A binary deletion channel loses each transmitted bit independently with probability d, and the receiver does not learn where the losses happened; its capacity C(d) has no known formula. Kanoria and Montanari (IEEE Trans. Inf. Theory 59(10), 2013) found C(d) for small d up to terms of order d², showed that a source X† sending runs of equal bits with independent, slightly tilted geometric lengths is optimal to that order, and conjectured that X† falls short of capacity by an amount of exact order d⁴ (Conjecture VI.4, p. 6214). They left open whether some source with independent run lengths achieves capacity for all small d (p. 6193). Results (nats per input bit): (1) A proposed proof of Conjecture VI.4 with its constant: C(d) − I_d(X†) = K d⁴ + O(d⁵) with K ≈ 19.5252 nats (28.17 bits) per input bit. The upper bound on capacity holds for every input law, not only for inputs close to fair coin flips (Theorems 1 and 3). (2) Capacity as a pressure: C(d) + b(d), with b the binary entropy, equals (1 − d) times the pressure of an explicit local function of the received bits, up to an error exponentially small in its range (Theorem 1). Consequently the capacity has an asymptotic expansion in powers of d to every fixed order (Theorem 2). Convergence of the series is not claimed. (3) Order matters: two 36-bit words with the same runs in a different order must receive different probabilities at order d² from any input within o(d⁴) of capacity (Theorem 4). Hence no source with independent run lengths is optimal at order d⁴; the best such source loses K₀ d⁴ + o(d⁴) with K₀ ≈ 0.0889 nats, about 0.46% of K (Theorems 3 and 6). (4) The price of memory: a source that remembers its last k run lengths loses K_k d⁴ + o(d⁴), where K_k is an explicit conditional variance (K₁ ≈ 0.0268 and K₂ ≈ 0.0050 nats) and K_k ~ 2·2^(−k)/k² as k grows (Theorem 6); any fixed memory loses order d⁴ (Theorem 5). Uniformly in k, a loss of order d⁶ requires, and is attained with, about 2 log₂(1/d) − 2 log₂ log₂(1/d) remembered run lengths (up to an additive constant that is not explicit). An explicit run-ending rule attains it using only the length of the last run of two or more equal bits and the number of single-bit runs since (Theorem 7; the rule's window constant is not explicit). Scope: All results are asymptotic as d tends to zero. No capacity bound at any fixed d follows: the constants in the error terms are not explicit, and no certified numerical cutoff is given for the run-ending rule. The memory threshold 2 log₂(1/d) − 2 log₂ log₂(1/d) − O(1) has a non-explicit constant. The asymptotic form 2·2^(−k)/k² overstates K_k at moderate k, by a factor of about 4.2 at k = 8 and 1.07 at k = 256 (Remark 9.5). Whether the capacity series converges, the cubic coefficient A₃ (by Corollary 1.1 the cubic coefficient of I_d(X†)) and a positive sixth-order loss above the threshold remain open. The losses are tiny at practical rates (about 3 × 10⁻⁷ bits per input bit at d = 0.01); the results are structural. The scripts check finite statements and numerical values only. Unrefereed candidate."
+authors:
+  - name: "Anonymous"
+version: "0.1.0-candidate"
+date-released: "2026-12-12"
+doi: "10.5281/zenodo.25110392"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25110392"
+    description: "This version"
+  - type: doi
+    value: "10.5281/zenodo.25110391"
+    description: "All versions (concept DOI)"
+repository-code: "https://github.com/ipitchford/deletion-channel-run-history"
+url: "https://evidencepress.org/releases/deletion-channel-run-history/"
+license:
+  - CC0-1.0
+  - MIT
+license-url: "https://github.com/ipitchford/deletion-channel-run-history/blob/main/LICENSE.md"
+keywords:
+  - "deletion channel"
+  - "channel capacity"
+  - "synchronization errors"
+  - "small deletion probability"
+  - "Kanoria–Montanari conjecture"
+  - "run-length inputs"
+  - "finite-memory sources"
+  - "thermodynamic formalism"
+  - "topological pressure"
+  - "asymptotic expansion"
+preferred-citation:
+  type: article
+  title: "The fourth-order loss of independent-run inputs on the binary deletion channel: a proposed proof of the Kanoria–Montanari conjecture, and the price of finite run memory"
+  authors:
+    - name: "Anonymous"
+  year: 2026
+  doi: "10.5281/zenodo.25110392"
+  publisher:
+    name: "Zenodo"
+  notes: "Version 0.1.0-candidate; unrefereed"

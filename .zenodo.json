@@ -1,0 +1,146 @@
+{
+ "title": "The fourth-order loss of independent-run inputs on the binary deletion channel: a proposed proof of the Kanoria–Montanari conjecture, and the price of finite run memory",
+ "upload_type": "publication",
+ "publication_type": "preprint",
+ "description": "<p><strong>Unrefereed research candidate.</strong> A proposed proof of the Kanoria–Montanari conjecture, and the price of finite run memory. The headline result is a proposed proof: it has not been peer reviewed or formalised.</p><p><strong>Context.</strong> A binary deletion channel loses each transmitted bit independently with probability d, and the receiver does not learn where the losses happened; its capacity C(d) has no known formula. Kanoria and Montanari (IEEE Trans. Inf. Theory 59(10), 2013) found C(d) for small d up to terms of order d², showed that a source X† sending runs of equal bits with independent, slightly tilted geometric lengths is optimal to that order, and conjectured that X† falls short of capacity by an amount of exact order d⁴ (Conjecture VI.4, p. 6214). They left open whether some source with independent run lengths achieves capacity for all small d (p. 6193).</p><p><strong>Results</strong> (rates in nats per input bit). (1) A proposed proof of Conjecture VI.4 with its constant: C(d) − I_d(X†) = K d⁴ + O(d⁵) with K ≈ 19.5252 nats (28.17 bits) per input bit. The upper bound on capacity holds for every input law, not only for inputs close to fair coin flips (Theorems 1 and 3). (2) Capacity as a pressure: C(d) + b(d), with b the binary entropy, equals (1 − d) times the pressure of an explicit local function of the received bits, up to an error exponentially small in its range (Theorem 1). Consequently the capacity has an asymptotic expansion in powers of d to every fixed order (Theorem 2). Convergence of the series is not claimed. (3) Order matters: two 36-bit words with the same runs in a different order must receive different probabilities at order d² from any input within o(d⁴) of capacity (Theorem 4). Hence no source with independent run lengths is optimal at order d⁴; the best such source loses K₀ d⁴ + o(d⁴) with K₀ ≈ 0.0889 nats, about 0.46% of K (Theorems 3 and 6). (4) The price of memory: a source that remembers its last k run lengths loses K_k d⁴ + o(d⁴), where K_k is an explicit conditional variance (K₁ ≈ 0.0268 and K₂ ≈ 0.0050 nats) and K_k ~ 2·2^(−k)/k² as k grows (Theorem 6); any fixed memory loses order d⁴ (Theorem 5). Uniformly in k, a loss of order d⁶ requires, and is attained with, about 2 log₂(1/d) − 2 log₂ log₂(1/d) remembered run lengths (up to an additive constant that is not explicit). An explicit run-ending rule attains it using only the length of the last run of two or more equal bits and the number of single-bit runs since (Theorem 7; the rule's window constant is not explicit).</p><p><strong>Related work and credit.</strong> Two public, AI-generated notes of 3 and 7 December 2026 in the Agentic Information Theory repository (folder attempts/deletion-channel-small-d-asymptotics/, revision 4b4561a2), marked unverified there, contain parts of the argument: the note of 3 December gives an exponential localisation of the alignment term for near-fair inputs, the output run law of the renewal source and an expansion of the information rate of that specific source to every order; the note of 7 December claims the lower-bound direction of the conjecture and introduces the anchor used for the witness. Other unverified notes in the same folder treat adjacent questions. The capacity characterisation is Dobrushin's (1967), as stated in Theorem II.1 of Kanoria and Montanari (2013), whose conjecture this is. The parity rule behind the output run law is Lemma 5 of Khodaiemehr, Feng and Duman (arXiv:2609.24908); the alternating-segment counting behind the run decomposition is related to Singhvi, Sabary, Bar-Lev and Yaakobi (arXiv:2407.10026). Section 1.6 of the paper states what each source contains. No priority claim is made.</p><p><strong>Scope and assurance.</strong> All results are asymptotic as d tends to zero. No capacity bound at any fixed d follows: the constants in the error terms are not explicit, and no certified numerical cutoff is given for the run-ending rule. The memory threshold 2 log₂(1/d) − 2 log₂ log₂(1/d) − O(1) has a non-explicit constant. The asymptotic form 2·2^(−k)/k² overstates K_k at moderate k, by a factor of about 4.2 at k = 8 and 1.07 at k = 256 (Remark 9.5). Whether the capacity series converges, the cubic coefficient A₃ (by Corollary 1.1 the cubic coefficient of I_d(X†)) and a positive sixth-order loss above the threshold remain open. The losses are tiny at practical rates (about 3 × 10⁻⁷ bits per input bit at d = 0.01); the results are structural. The scripts check finite statements and numerical values only. Unrefereed candidate. Assurance: AI-assisted, internally checked, not peer reviewed, not formalised. Checks: step-by-step reconstruction of the proofs; a five-role AI-assisted review of the source draft; adversarial proof audits by a second AI model, one per headline claim; independently written exact programs (the run decomposition on all 524,286 words of lengths 1 to 18, the witness from first principles, the exact witness variance 2^−35, the signed inverse source on an example, the loss coefficients in 40-digit decimal arithmetic, which also reproduce the second-order constants of Kanoria and Montanari, an envelope scan and a Monte Carlo estimate of K); and a clean replay of every program at release with byte-identical outputs. These are AI-assisted checks, not peer review.</p><p><strong>Author and licences.</strong> Anonymous. Text, figures, recorded outputs and documentation: CC0-1.0. Code: MIT. Fonts embedded in the PDF keep their own licences (Latin Modern under the GUST Font License, licences/GUST-FONT-LICENSE.txt; AMSFonts under the SIL Open Font License 1.1). No third-party code or data.</p>",
+ "creators": [
+  {
+   "name": "Anonymous"
+  }
+ ],
+ "access_right": "open",
+ "license": "cc-zero",
+ "version": "0.1.0-candidate",
+ "publication_date": "2026-12-12",
+ "doi": "10.5281/zenodo.25110392",
+ "keywords": [
+  "deletion channel",
+  "channel capacity",
+  "synchronization errors",
+  "small deletion probability",
+  "Kanoria–Montanari conjecture",
+  "run-length inputs",
+  "finite-memory sources",
+  "thermodynamic formalism",
+  "topological pressure",
+  "asymptotic expansion"
+ ],
+ "notes": "Text, figures, recorded outputs and documentation CC0-1.0; code MIT; embedded fonts under their own licences (licences/, LICENSE.md).",
+ "related_identifiers": [
+  {
+   "identifier": "https://github.com/ipitchford/deletion-channel-run-history/tree/v0.1.0-candidate",
+   "relation": "isSupplementTo",
+   "scheme": "url"
+  },
+  {
+   "identifier": "https://evidencepress.org/releases/deletion-channel-run-history/",
+   "relation": "isDocumentedBy",
+   "scheme": "url"
+  },
+  {
+   "identifier": "10.1109/TIT.2020.2997329",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/ISIT.2007.4557469",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2007.901221",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2010.2046210",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/08-AAP570",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2015.2504358",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/ISIT.2010.5513746",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/ISIT.2010.5513745",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2013.2262020",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2009.2034883",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2020.3043117",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1214/08-PS141",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2006.881844",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2014.2368553",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2021.3136440",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "10.1109/TIT.2013.2278181",
+   "relation": "references",
+   "scheme": "doi"
+  },
+  {
+   "identifier": "arXiv:1104.5546",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2609.24908",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2407.10026",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "arXiv:2609.19412",
+   "relation": "references",
+   "scheme": "arxiv"
+  },
+  {
+   "identifier": "https://github.com/gokhanmergen/agentic-information-theory",
+   "relation": "references",
+   "scheme": "url"
+  }
+ ]
+}

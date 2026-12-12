@@ -1,0 +1,7 @@
+Environment
+Checks: Python 3.10 or later, standard library only (`bash reproduce.sh` in code/; set PYTHON=<interpreter> if python3 is not a working interpreter). One thread; peak memory about 40 MB; about 4 minutes.
+Recorded outputs: CPython 3.14.7, macOS arm64, one thread (11-12 December 2026).
+Release replay: CPython 3.12.11, macOS arm64, one thread; all outputs byte-identical to evidence/.
+CI: ubuntu-latest, CPython 3.12; digests and every program except check_factorisation.py.
+PDF: pdfTeX 1.40.29 (TeX Live 2026) via latexmk -pdf -no-shell-escape -halt-on-error; no BibTeX.
+All exact comparisons are byte-for-byte (cmp). Not a locked container.

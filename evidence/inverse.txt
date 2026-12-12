@@ -1,0 +1,2 @@
+Most negative entry of N_b: -1.662e-02; scaled input cylinder weights up to length 12 are positive (min 2^n weight 0.2760).
+Thinning the signed input reproduces mu_u on all 126 output words of lengths 1-6 (max deviation 1.7e-16).
